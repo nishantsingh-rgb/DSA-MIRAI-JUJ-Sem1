@@ -504,3 +504,13 @@ kbd {
     scroll-behavior: auto !important;
   }
 }
+
+.pill--practice {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+.pill--practice:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}

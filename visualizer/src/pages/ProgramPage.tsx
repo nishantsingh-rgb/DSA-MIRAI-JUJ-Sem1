@@ -36,6 +36,17 @@ export default function ProgramPage({ id }: { id: string }) {
           <div className="program__pills">
             <span className={`pill kind-${program.kind.toLowerCase()}`}>{program.kind}{program.index ? ` ${program.index}` : ''}</span>
             {program.usesInput && <span className="pill">reads input</span>}
+            {program.practice && (
+              <a
+                className="pill pill--link pill--practice"
+                href={program.practice.url}
+                target="_blank"
+                rel="noopener"
+                title={`Open this problem on ${program.practice.site} and submit your own solution`}
+              >
+                Solve on {program.practice.site} <span aria-hidden="true">↗</span>
+              </a>
+            )}
             {topic.notes && (
               <a className="pill pill--link" href={topic.notes} target="_blank" rel="noopener">
                 <IconFile size={13} /> Topic notes

@@ -158,7 +158,11 @@
     "title": "Odd or even",
     "summary": "Checks whether a number is odd or even.",
     "analogy": "It is like pairing up students for a dance: if someone is left without a partner, the count is odd.",
-    "watchFor": "Watch the remainder after dividing by 2 decide which branch the program takes."
+    "watchFor": "Watch the remainder after dividing by 2 decide which branch the program takes.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/odd-or-even3618/1"
+    }
   },
   "03_If_Else/L1_Class_2_Eligible_to_vote": {
     "title": "Eligible to vote",
@@ -312,13 +316,21 @@
     "title": "Reverse a string",
     "summary": "Writes the word hello backwards.",
     "analogy": "It is like reading a word in a mirror: you start from the last letter and copy each one moving left.",
-    "watchFor": "Watch the reversed word grow one letter at a time as the position moves from the end to the start."
+    "watchFor": "Watch the reversed word grow one letter at a time as the position moves from the end to the start.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/reverse-string/"
+    }
   },
   "04_Switch_Case/L2_HW_2_Check_a_one_word_palindrome": {
     "title": "Check a one-word palindrome",
     "summary": "Checks whether the word madam reads the same forwards and backwards.",
     "analogy": "It is like folding a paper strip in half and checking that the letters on both sides match up.",
-    "watchFor": "Notice the first and last letters being compared, then the next pair inward, until the middle is reached."
+    "watchFor": "Notice the first and last letters being compared, then the next pair inward, until the middle is reached.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/palindrome-string0817/1"
+    }
   },
   "05_Loops/L1_Class_1_Print_1_N_and_even_numbers_to_N": {
     "title": "Print 1 to N and the even numbers up to N",
@@ -348,7 +360,11 @@
     "title": "Factorial with a loop",
     "summary": "Multiplies 1 times 2 times 3 up to 6 to get 6 factorial.",
     "analogy": "It is like counting how many ways 6 friends can stand in a line: 6 choices for first place, 5 for second, and so on.",
-    "watchFor": "Notice how the answer grows very fast, reaching 720 in just six rounds."
+    "watchFor": "Notice how the answer grows very fast, reaching 720 in just six rounds.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/factorial5739/1"
+    }
   },
   "06_Patterns/L1_Class_1_Sum_of_digits_and_reverse_of_a_number": {
     "title": "Sum of digits and reverse of a number",
@@ -564,13 +580,21 @@
     "title": "isPrime(n)",
     "summary": "Uses an isPrime function to print every prime number from 1 to 20.",
     "analogy": "Like a ticket checker at a gate: hand it a number and it answers yes or no.",
-    "watchFor": "Watch the call jump into isPrime and leave early with false the moment a divisor is found."
+    "watchFor": "Watch the call jump into isPrime and leave early with false the moment a divisor is found.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/prime-number2314/1"
+    }
   },
   "08_Functions/L1_Class_2_factorial_n": {
     "title": "factorial(n)",
     "summary": "Declares a factorial function above main, defines it below, and prints 0! to 5!.",
     "analogy": "Like a recipe card: the title on the menu is the declaration, the cooking steps are the definition.",
-    "watchFor": "Notice main calls factorial before its body appears in the file, thanks to the prototype."
+    "watchFor": "Notice main calls factorial before its body appears in the file, thanks to the prototype.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/factorial5739/1"
+    }
   },
   "08_Functions/L1_Class_3_max_a_b_and_pass_by_value": {
     "title": "max(a, b) and pass by value",
@@ -588,7 +612,11 @@
     "title": "isPalindromeNumber(n)",
     "summary": "Checks whether a number reads the same forwards and backwards.",
     "analogy": "Like the word MADAM: read it from either end and you get the same thing.",
-    "watchFor": "Watch reversed get built digit by digit, then compared with the saved original."
+    "watchFor": "Watch reversed get built digit by digit, then compared with the saved original.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/palindrome-number/"
+    }
   },
   "08_Functions/L2_Class_1_nCr_using_a_factorial_helper": {
     "title": "nCr using a factorial helper",
@@ -624,7 +652,11 @@
     "title": "Reverse a number",
     "summary": "Reverses the digits of a number using a function, including one with trailing zeros.",
     "analogy": "Like taking books off one shelf and stacking them on another: the last one off ends up first.",
-    "watchFor": "Notice the reverse of 1200 is 21, because leading zeros vanish."
+    "watchFor": "Notice the reverse of 1200 is 21, because leading zeros vanish.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/reverse-integer/"
+    }
   },
   "08_Functions/L3_Class_2_Sum_of_digits": {
     "title": "Sum of digits",
@@ -642,13 +674,21 @@
     "title": "Palindrome number",
     "summary": "Checks four numbers for palindromes by comparing each with its reverse.",
     "analogy": "Like checking whether a word looks the same in a mirror.",
-    "watchFor": "Watch isPalindrome hand the work to reverseNumber and simply compare the result."
+    "watchFor": "Watch isPalindrome hand the work to reverseNumber and simply compare the result.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/palindrome-number/"
+    }
   },
   "08_Functions/L3_HW_2_Armstrong_number_and_largest_digit": {
     "title": "Armstrong number and largest digit",
     "summary": "Checks whether numbers equal the sum of their digits raised to the digit count, then finds the largest digit.",
     "analogy": "Like a secret club where a number gets in only if its powered-up digits add back to itself.",
-    "watchFor": "Watch 153 become 1 + 125 + 27 = 153, using countDigits and power together."
+    "watchFor": "Watch 153 become 1 + 125 + 27 = 153, using countDigits and power together.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/armstrong-numbers2727/1"
+    }
   },
   "09_Recursion/L1_Class_1_Factorial_recursively": {
     "title": "Factorial recursively",
@@ -672,31 +712,51 @@
     "title": "Fast power a^b",
     "summary": "Computes a to the power b by solving the half problem once and squaring it.",
     "analogy": "Like folding paper: each fold halves the work, so 2^30 needs only six calls.",
-    "watchFor": "Watch the calls counter stay tiny even for 2^30."
+    "watchFor": "Watch the calls counter stay tiny even for 2^30.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/powx-n/"
+    }
   },
   "09_Recursion/L1_HW_2_Recursive_palindrome_check": {
     "title": "Recursive palindrome check",
     "summary": "Checks whether a word reads the same backwards by comparing the outer letters and recursing inward.",
     "analogy": "Like two friends walking toward each other from both ends of a word, checking the letters match.",
-    "watchFor": "Watch left and right move toward the middle and stop early at the first mismatch in hello."
+    "watchFor": "Watch left and right move toward the middle and stop early at the first mismatch in hello.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/palindrome-string0817/1"
+    }
   },
   "09_Recursion/L2_Class_1_Nth_Fibonacci_number": {
     "title": "Nth Fibonacci number",
     "summary": "Draws the recursion tree for fib(4), then prints the first 10 Fibonacci numbers.",
     "analogy": "Like a family tree where every person has two parents, so the number of calls doubles at each level.",
-    "watchFor": "Watch fib(2) get computed twice inside fib(4) - that repeated work is why naive Fibonacci is slow."
+    "watchFor": "Watch fib(2) get computed twice inside fib(4) - that repeated work is why naive Fibonacci is slow.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/fibonacci-number/"
+    }
   },
   "09_Recursion/L2_Class_2_All_subsequences_of_a_string": {
     "title": "All subsequences of a string",
     "summary": "Prints all 8 subsequences of abc by choosing to take or skip each character.",
     "analogy": "Like packing for a trip: for every item you decide yes or no, and every set of decisions is a different bag.",
-    "watchFor": "Watch current grow when a letter is taken and stay the same when it is skipped."
+    "watchFor": "Watch current grow when a letter is taken and stay the same when it is skipped.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/power-set4302/1"
+    }
   },
   "09_Recursion/L2_Class_3_Sum_of_an_array_recursively": {
     "title": "Sum of an array recursively",
     "summary": "Adds an array as its last element plus the sum of the first n-1 elements.",
     "analogy": "Like counting coins by taking the last one off the row and asking a friend to count the rest.",
-    "watchFor": "Watch n go 5, 4, 3, 2, 1, 0 and the sum build up on the way back."
+    "watchFor": "Watch n go 5, 4, 3, 2, 1, 0 and the sum build up on the way back.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/sum-of-array2326/1"
+    }
   },
   "09_Recursion/L2_HW_1_Count_vowels_recursively": {
     "title": "Count vowels recursively",
@@ -708,37 +768,61 @@
     "title": "Reverse a string recursively",
     "summary": "Reverses strings two ways: by building a new string, and by swapping letters in place.",
     "analogy": "Like flipping a row of cards by swapping the outer pair and then working inward.",
-    "watchFor": "Watch the reference parameter change word in main directly in the in-place version."
+    "watchFor": "Watch the reference parameter change word in main directly in the in-place version.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/reverse-string/"
+    }
   },
   "09_Recursion/L3_Class_1_Check_if_an_array_is_sorted": {
     "title": "Check if an array is sorted",
     "summary": "Checks the last pair of an array and recurses on the rest to decide if it is sorted.",
     "analogy": "Like checking a line of students by height from the back, stopping as soon as one pair is wrong.",
-    "watchFor": "Watch the second array fail on the pair 4 and 2."
+    "watchFor": "Watch the second array fail on the pair 4 and 2.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/check-if-an-array-is-sorted0701/1"
+    }
   },
   "09_Recursion/L3_Class_2_Binary_search_recursively": {
     "title": "Binary search recursively",
     "summary": "Searches a sorted array by looking at the middle and recursing into only one half.",
     "analogy": "Like guessing a number between 1 and 100 by always guessing the middle and hearing higher or lower.",
-    "watchFor": "Watch low and high close in until the range is empty for 7."
+    "watchFor": "Watch low and high close in until the range is empty for 7.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/binary-search/"
+    }
   },
   "09_Recursion/L3_Class_3_Tower_of_Hanoi": {
     "title": "Tower of Hanoi",
     "summary": "Solves Tower of Hanoi for 3 disks in 7 moves by moving n-1 disks out of the way first.",
     "analogy": "Like moving a pile of books one at a time with a spare table, never putting a big book on a small one.",
-    "watchFor": "Watch the from, to and helper rods swap roles in each call."
+    "watchFor": "Watch the from, to and helper rods swap roles in each call.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/tower-of-hanoi-1587115621/1"
+    }
   },
   "09_Recursion/L3_HW_1_Climbing_stairs_count_the_ways": {
     "title": "Climbing stairs - count the ways",
     "summary": "Counts how many ways you can climb n stairs taking 1 or 2 steps at a time.",
     "analogy": "Like choosing your first step and letting the rest of the staircase be someone else's problem.",
-    "watchFor": "Watch the answers turn out to be Fibonacci numbers: 1, 2, 3, 5, 8, 13."
+    "watchFor": "Watch the answers turn out to be Fibonacci numbers: 1, 2, 3, 5, 8, 13.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/climbing-stairs/"
+    }
   },
   "09_Recursion/L3_HW_2_GCD_using_Euclid_s_algorithm": {
     "title": "GCD using Euclid's algorithm",
     "summary": "Finds the GCD with gcd(a, b) = gcd(b, a % b), then uses it to get the LCM.",
     "analogy": "Like cutting the largest square tiles off a rectangle again and again until nothing is left over.",
-    "watchFor": "Watch the numbers shrink fast: gcd(48, 18) is done in four calls."
+    "watchFor": "Watch the numbers shrink fast: gcd(48, 18) is done in four calls.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/gcd-of-two-numbers3459/1"
+    }
   },
   "10_Arrays/L1_Class_1_Read_N_values_and_print_them": {
     "title": "Read N values and print them",
@@ -763,7 +847,11 @@
     "title": "Sum of an array",
     "summary": "Adds up every element of a vector and shows the running total after each one.",
     "analogy": "Like a cashier adding up the prices of the items in your basket one by one.",
-    "watchFor": "Watch sum grow by exactly arr[i] on every turn of the loop."
+    "watchFor": "Watch sum grow by exactly arr[i] on every turn of the loop.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/sum-of-array2326/1"
+    }
   },
   "10_Arrays/L1_HW_2_Count_positive_elements": {
     "title": "Count positive elements",
@@ -775,7 +863,11 @@
     "title": "Max and min in one pass",
     "summary": "Finds the largest and smallest values and where they are, in a single walk through the vector.",
     "analogy": "Like scanning a class photo once and spotting both the tallest and the shortest student.",
-    "watchFor": "Watch mx and mn both start as arr[0] and only change when a new record is found."
+    "watchFor": "Watch mx and mn both start as arr[0] and only change when a new record is found.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/find-minimum-and-maximum-element-in-an-array4428/1"
+    }
   },
   "10_Arrays/L2_Class_2_Average_of_the_array": {
     "title": "Average of the array",
@@ -793,7 +885,11 @@
     "title": "Second largest element",
     "summary": "Finds the largest and the second largest distinct values in one pass.",
     "analogy": "Like a race where every new winner pushes the old winner down to second place.",
-    "watchFor": "Watch the second 35 get ignored, so 34 stays as the second largest."
+    "watchFor": "Watch the second 35 get ignored, so 34 stays as the second largest.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/second-largest3735/1"
+    }
   },
   "10_Arrays/L2_HW_2_Count_even_and_odd": {
     "title": "Count even and odd",
@@ -805,13 +901,21 @@
     "title": "Bubble sort implementation",
     "summary": "Sorts by swapping neighbours that are out of order, and stops early once a pass makes no swaps.",
     "analogy": "Like bubbles in a fizzy drink: the biggest one rises to the top first.",
-    "watchFor": "Watch the already sorted array finish after just one pass."
+    "watchFor": "Watch the already sorted array finish after just one pass.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/bubble-sort/1"
+    }
   },
   "11_Sorting/L1_Class_2_Selection_sort_implementation": {
     "title": "Selection sort implementation",
     "summary": "Each pass finds the smallest remaining value and swaps it to the front of the unsorted part.",
     "analogy": "Like picking the shortest student from the line again and again and placing them at the front.",
-    "watchFor": "Watch minIdx move during the scan, and only ONE swap happen per pass."
+    "watchFor": "Watch minIdx move during the scan, and only ONE swap happen per pass.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/selection-sort/1"
+    }
   },
   "11_Sorting/L1_Class_3_Trace_selection_sort_on_paper": {
     "title": "Trace selection sort on paper",
@@ -835,7 +939,11 @@
     "title": "Insertion sort implementation",
     "summary": "Picks each element and slides it left into its place in the sorted part.",
     "analogy": "Like sorting playing cards in your hand, one new card at a time.",
-    "watchFor": "Watch key get saved before the bigger elements shift right over its old box."
+    "watchFor": "Watch key get saved before the bigger elements shift right over its old box.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/insertion-sort/1"
+    }
   },
   "11_Sorting/L2_Class_2_Trace_insertion_sort_shifts": {
     "title": "Trace insertion sort shifts",
@@ -859,13 +967,21 @@
     "title": "Find median after sorting",
     "summary": "Sorts a copy of the array and finds the middle value, or the average of the two middles.",
     "analogy": "Like lining people up by height to find the one standing exactly in the middle.",
-    "watchFor": "Watch the even-sized array average its two middle values, 4 and 7."
+    "watchFor": "Watch the even-sized array average its two middle values, 4 and 7.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/find-the-median0527/1"
+    }
   },
   "11_Sorting/L3_Class_1_Sort_a_vector_ascending_descending": {
     "title": "Sort ascending / descending with std::sort",
     "summary": "Uses std::sort for ascending order, greater<int>() and a lambda for other orders, and sorts a plain array.",
     "analogy": "Like handing your list to a machine and only telling it which way round you want it.",
-    "watchFor": "Watch one line of sort replace a whole hand-written sorting loop."
+    "watchFor": "Watch one line of sort replace a whole hand-written sorting loop.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/sort-an-array/"
+    }
   },
   "11_Sorting/L3_Class_2_Sort_vector_of_pairs_by_the_second_value": {
     "title": "Sort pairs by the second value",
@@ -883,31 +999,51 @@
     "title": "LC56 Merge Intervals",
     "summary": "Sorts intervals by start time, then merges any that overlap.",
     "analogy": "Like combining overlapping meetings in a calendar into single busy blocks.",
-    "watchFor": "Watch [8, 10] and [9, 12] join into [8, 12] once they sit next to each other."
+    "watchFor": "Watch [8, 10] and [9, 12] join into [8, 12] once they sit next to each other.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/merge-intervals/"
+    }
   },
   "11_Sorting/L3_HW_2_Sort_array_elements_by_frequency": {
     "title": "Sort elements by frequency",
     "summary": "Counts each value, then sorts with a lambda so the most frequent values come first.",
     "analogy": "Like a playlist ordered by how many times each song was played.",
-    "watchFor": "Watch the [&] lambda read freq to decide which number goes first."
+    "watchFor": "Watch the [&] lambda read freq to decide which number goes first.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/sorting-elements-of-an-array-by-frequency-1587115621/1"
+    }
   },
   "12_Searching/L1_Class_1_Linear_search_return_the_index": {
     "title": "Linear search - return the index",
     "summary": "Checks the elements one by one and returns the index of the target, or -1 if it is missing.",
     "analogy": "Like looking for your friend in a queue by checking each face from the front.",
-    "watchFor": "Watch the search for 50 check every element before giving up with -1."
+    "watchFor": "Watch the search for 50 check every element before giving up with -1.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/search-an-element-in-an-array-1587115621/1"
+    }
   },
   "12_Searching/L1_Class_2_Count_occurrences_of_x": {
     "title": "Count occurrences of x",
     "summary": "Walks through the whole array and counts how many elements equal x.",
     "analogy": "Like counting how many times a word appears in a sentence.",
-    "watchFor": "Watch the loop keep going after a match instead of stopping."
+    "watchFor": "Watch the loop keep going after a match instead of stopping.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/number-of-occurrence2259/1"
+    }
   },
   "12_Searching/L1_Class_3_First_and_last_index_of_x": {
     "title": "First and last index of x",
     "summary": "Finds the first and last positions of x in one pass.",
     "analogy": "Like noting the first and last page where a name appears in a book.",
-    "watchFor": "Watch first get set only once while last moves on every match."
+    "watchFor": "Watch first get set only once while last moves on every match.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/first-and-last-occurrences-of-x3116/1"
+    }
   },
   "12_Searching/L1_HW_1_Check_if_a_value_exists_boolean": {
     "title": "Check if a value exists",
@@ -925,13 +1061,21 @@
     "title": "LC704 Binary Search",
     "summary": "Searches a sorted array by checking the middle and throwing away half each time.",
     "analogy": "Like finding a word in a dictionary by opening it in the middle and going left or right.",
-    "watchFor": "Watch low and high close in on the target, halving the range every step."
+    "watchFor": "Watch low and high close in on the target, halving the range every step.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/binary-search/"
+    }
   },
   "12_Searching/L2_Class_2_LC35_Search_Insert_Position": {
     "title": "LC35 Search Insert Position",
     "summary": "Returns where the target is, or where it would be inserted, and checks it against lower_bound.",
     "analogy": "Like finding the right gap on a bookshelf to slide in a new book in order.",
-    "watchFor": "Watch low end up exactly at the insert position when the target is missing."
+    "watchFor": "Watch low end up exactly at the insert position when the target is missing.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/search-insert-position/"
+    }
   },
   "12_Searching/L2_Class_3_First_occurrence_using_binary_search": {
     "title": "First occurrence using binary search",
@@ -943,19 +1087,31 @@
     "title": "LC34 First and Last Position",
     "summary": "Runs binary search twice, once leaning left and once leaning right, then checks with lower_bound and upper_bound.",
     "analogy": "Like finding where a row of identical books starts and ends on a sorted shelf.",
-    "watchFor": "Watch the same function find both ends just by changing goLeft."
+    "watchFor": "Watch the same function find both ends just by changing goLeft.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"
+    }
   },
   "12_Searching/L2_HW_2_Find_Ceil_of_x_in_sorted_array": {
     "title": "Find ceil of x",
     "summary": "Binary search for the smallest element that is greater than or equal to x.",
     "analogy": "Like finding the smallest shoe size that still fits you.",
-    "watchFor": "Watch ceil(20) find no candidate, so the answer stays -1."
+    "watchFor": "Watch ceil(20) find no candidate, so the answer stays -1.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/ceil-in-a-sorted-array/1"
+    }
   },
   "13_Reverse_and_Rotate/L1_Class_1_Reverse_an_array_in_place": {
     "title": "Reverse in place",
     "summary": "Swaps the two ends and walks inwards until the indices meet.",
     "analogy": "Like two people at opposite ends of a bookshelf swapping books and stepping towards the middle.",
-    "watchFor": "Watch left and right close in; the loop stops once left is no longer smaller than right."
+    "watchFor": "Watch left and right close in; the loop stops once left is no longer smaller than right.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/reverse-an-array/1"
+    }
   },
   "13_Reverse_and_Rotate/L1_Class_2_Swap_first_and_last": {
     "title": "Swap first and last",
@@ -973,37 +1129,61 @@
     "title": "Reverse in groups of k",
     "summary": "Splits the array into blocks of k and reverses each block separately.",
     "analogy": "Like reversing the order of people in each row of a cinema, one row at a time.",
-    "watchFor": "Watch end get clipped to n - 1 for the last, shorter group."
+    "watchFor": "Watch end get clipped to n - 1 for the last, shorter group.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/reverse-array-in-groups0255/1"
+    }
   },
   "13_Reverse_and_Rotate/L1_HW_2_Move_all_negatives_to_the_end_keep_order": {
     "title": "Negatives to the end",
     "summary": "Builds a temp array with non-negatives first and negatives after, keeping their order.",
     "analogy": "Like sorting a queue so all adults go first and all kids after, without anyone overtaking within a group.",
-    "watchFor": "Watch the two passes fill temp, then the copy back into arr."
+    "watchFor": "Watch the two passes fill temp, then the copy back into arr.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/move-all-negative-elements-to-end1813/1"
+    }
   },
   "13_Reverse_and_Rotate/L2_Class_1_Rotate_right_by_1": {
     "title": "Rotate right by 1",
     "summary": "Shifts every element one step right and wraps the last one to the front.",
     "analogy": "Like a carousel moving one seat forward, with the last horse coming round to the start.",
-    "watchFor": "Watch the last value saved first, then the shift running from the back towards the front."
+    "watchFor": "Watch the last value saved first, then the shift running from the back towards the front.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/cyclically-rotate-an-array-by-one2614/1"
+    }
   },
   "13_Reverse_and_Rotate/L2_Class_2_Rotate_by_k_using_reversal": {
     "title": "Rotate by k (reversal)",
     "summary": "Rotates right by k with three reversals: the whole array, the first k, then the rest.",
     "analogy": "Like turning a deck of cards upside down, then straightening the top and bottom piles separately.",
-    "watchFor": "Watch k shrink with k % n, and how the whole reversal already puts the right blocks in place."
+    "watchFor": "Watch k shrink with k % n, and how the whole reversal already puts the right blocks in place.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/rotate-array/"
+    }
   },
   "13_Reverse_and_Rotate/L2_Class_3_Left_rotate_by_k": {
     "title": "Left rotate by k",
     "summary": "Rotates left by k: reverse the first k, reverse the rest, then reverse all.",
     "analogy": "Like moving the first few people in a queue to the back of the line.",
-    "watchFor": "Watch the order of the three reversals, which is the mirror of right rotation."
+    "watchFor": "Watch the order of the three reversals, which is the mirror of right rotation.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/rotate-array-by-n-elements-1587115621/1"
+    }
   },
   "13_Reverse_and_Rotate/L2_HW_1_Find_how_many_times_a_sorted_array_was_r": {
     "title": "Rotation count",
     "summary": "Finds how many times a sorted array was rotated by locating its minimum.",
     "analogy": "Like telling how far a clock hand moved by finding where 12 now sits.",
-    "watchFor": "Watch minIndex update only when a smaller value appears; its final value is the answer."
+    "watchFor": "Watch minIndex update only when a smaller value appears; its final value is the answer.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/rotation4723/1"
+    }
   },
   "13_Reverse_and_Rotate/L2_HW_2_Check_if_one_array_is_a_rotation_of_anot": {
     "title": "Is it a rotation?",
@@ -1015,7 +1195,11 @@
     "title": "Sorted and rotated?",
     "summary": "Counts drops between neighbours, including last to first; at most one means yes.",
     "analogy": "Like walking round a circular staircase that may only step down once.",
-    "watchFor": "Watch the drops counter, especially the wrap-around comparison at the last index."
+    "watchFor": "Watch the drops counter, especially the wrap-around comparison at the last index.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/"
+    }
   },
   "13_Reverse_and_Rotate/L3_Class_2_Sum_of_a_given_range": {
     "title": "Range sum",
@@ -1027,37 +1211,61 @@
     "title": "Merge sorted arrays",
     "summary": "Merges two sorted arrays by repeatedly taking the smaller front value.",
     "analogy": "Like merging two sorted piles of exam papers into one by always picking the lower roll number.",
-    "watchFor": "Watch i and j advance, and the leftover loops copy what remains."
+    "watchFor": "Watch i and j advance, and the leftover loops copy what remains.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/merge-sorted-array/"
+    }
   },
   "13_Reverse_and_Rotate/L3_HW_1_LC268_Missing_Number": {
     "title": "Missing number",
     "summary": "Finds the missing value in 0..n by subtracting the actual sum from the expected sum.",
     "analogy": "Like counting the money in a till and comparing it with the receipt total to spot the missing note.",
-    "watchFor": "Watch expected come from the formula n * (n + 1) / 2 and actual from the loop."
+    "watchFor": "Watch expected come from the formula n * (n + 1) / 2 and actual from the loop.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/missing-number/"
+    }
   },
   "13_Reverse_and_Rotate/L3_HW_2_Leaders_in_an_array": {
     "title": "Leaders",
     "summary": "Scans from the right and keeps every element larger than all elements after it.",
     "analogy": "Like standing at the back of a line and noting everyone taller than all the people behind them.",
-    "watchFor": "Watch maxRight grow as the scan moves left, then the final reverse of the leaders list."
+    "watchFor": "Watch maxRight grow as the scan moves left, then the final reverse of the leaders list.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/leaders-in-an-array-1587115620/1"
+    }
   },
   "14_Prefix_Sum_and_Kadane/L1_Class_1_Build_a_prefix_sum_array": {
     "title": "Build prefix sums",
     "summary": "Builds an array where each slot holds the total of everything up to it.",
     "analogy": "Like an odometer that shows the total distance driven so far at every stop.",
-    "watchFor": "Watch each prefix value reuse the previous one instead of adding from scratch."
+    "watchFor": "Watch each prefix value reuse the previous one instead of adding from scratch.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/running-sum-of-1d-array/"
+    }
   },
   "14_Prefix_Sum_and_Kadane/L1_Class_2_LC303_Range_Sum_Query_Immutable": {
     "title": "Range sum query",
     "summary": "Answers range-sum queries in O(1) using a prefix array with a leading zero.",
     "analogy": "Like finding the distance between two milestones by subtracting their odometer readings.",
-    "watchFor": "Watch each query use prefix[right + 1] - prefix[left] with no loop."
+    "watchFor": "Watch each query use prefix[right + 1] - prefix[left] with no loop.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/range-sum-query-immutable/"
+    }
   },
   "14_Prefix_Sum_and_Kadane/L1_Class_3_Equilibrium_index_via_prefix_sum": {
     "title": "Equilibrium index",
     "summary": "Finds the index where the left sum equals the right sum using a running total.",
     "analogy": "Like finding the spot on a seesaw where both sides weigh the same.",
-    "watchFor": "Watch leftSum grow and rightSum come from total - leftSum - arr[i]."
+    "watchFor": "Watch leftSum grow and rightSum come from total - leftSum - arr[i].",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/find-pivot-index/"
+    }
   },
   "14_Prefix_Sum_and_Kadane/L1_HW_1_Range_updates_with_a_difference_array": {
     "title": "Difference array",
@@ -1069,13 +1277,21 @@
     "title": "Odd-length subarrays",
     "summary": "Adds the sums of all odd-length subarrays using prefix sums for each one.",
     "analogy": "Like totalling every odd-sized group of neighbours in a row using a running tally.",
-    "watchFor": "Watch len step by 2, and each subarray sum come from one prefix subtraction."
+    "watchFor": "Watch len step by 2, and each subarray sum come from one prefix subtraction.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/sum-of-all-odd-length-subarrays/"
+    }
   },
   "14_Prefix_Sum_and_Kadane/L2_Class_1_LC53_Maximum_Subarray": {
     "title": "Maximum subarray",
     "summary": "Finds the largest subarray sum with Kadane's algorithm in one pass.",
     "analogy": "Like a gambler who walks away from a losing streak and starts counting fresh.",
-    "watchFor": "Watch current reset to 0 when it goes negative while best keeps the record."
+    "watchFor": "Watch current reset to 0 when it goes negative while best keeps the record.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/maximum-subarray/"
+    }
   },
   "14_Prefix_Sum_and_Kadane/L2_Class_2_Track_the_start_and_end_indices_of_max_s": {
     "title": "Max subarray indices",
@@ -1087,25 +1303,41 @@
     "title": "All-negatives case",
     "summary": "Compares a buggy Kadane that returns 0 with the correct version on all-negative input.",
     "analogy": "Like choosing the least bad option when every option costs you something.",
-    "watchFor": "Watch the buggy best stay at 0 while the correct one starts from arr[0]."
+    "watchFor": "Watch the buggy best stay at 0 while the correct one starts from arr[0].",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/kadanes-algorithm-1587115620/1"
+    }
   },
   "14_Prefix_Sum_and_Kadane/L2_HW_1_LC121_Best_Time_to_Buy_and_Sell_Stock": {
     "title": "Buy and sell stock",
     "summary": "Tracks the lowest price so far and the best profit from selling today.",
     "analogy": "Like remembering the cheapest day you could have bought, and checking each day if selling beats your record.",
-    "watchFor": "Watch minPrice drop on cheaper days and best update when today's profit is bigger."
+    "watchFor": "Watch minPrice drop on cheaper days and best update when today's profit is bigger.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
+    }
   },
   "14_Prefix_Sum_and_Kadane/L2_HW_2_Minimum_subarray_sum": {
     "title": "Minimum subarray",
     "summary": "Finds the smallest subarray sum with Kadane's idea using min instead of max.",
     "analogy": "Like finding the worst losing streak in a season of scores.",
-    "watchFor": "Watch current choose between restarting at x and extending with current + x."
+    "watchFor": "Watch current choose between restarting at x and extending with current + x.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/smallest-sum-contiguous-subarray/1"
+    }
   },
   "15_Frequency_Arrays/L1_Class_1_Frequency_of_each_element": {
     "title": "Frequency of each element",
     "summary": "Counts every value 0..9 with count[x]++ and prints the non-zero tallies.",
     "analogy": "Like a row of labelled jars where you drop one marble into the jar for each number you see.",
-    "watchFor": "Watch count[x] grow by one each time its value appears in the array."
+    "watchFor": "Watch count[x] grow by one each time its value appears in the array.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/frequency-of-array-elements-1587115620/1"
+    }
   },
   "15_Frequency_Arrays/L1_Class_2_Most_frequent_element": {
     "title": "Most frequent element",
@@ -1123,79 +1355,131 @@
     "title": "Sum of unique elements",
     "summary": "Adds up only the values whose count is exactly one.",
     "analogy": "Like a party where only guests who came alone get counted at the door.",
-    "watchFor": "Watch values with count 2 or more get skipped in the sum."
+    "watchFor": "Watch values with count 2 or more get skipped in the sum.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/sum-of-unique-elements/"
+    }
   },
   "15_Frequency_Arrays/L1_HW_2_LC448_Find_All_Numbers_Disappeared": {
     "title": "Missing numbers 1..n",
     "summary": "Counts values 1..n and lists every number whose count is still zero.",
     "analogy": "Like a roll call where you list the seat numbers nobody sat in.",
-    "watchFor": "Watch the second loop collect the slots that stayed at zero."
+    "watchFor": "Watch the second loop collect the slots that stayed at zero.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/"
+    }
   },
   "15_Frequency_Arrays/L2_Class_1_LC242_Valid_Anagram": {
     "title": "Valid anagram",
     "summary": "Adds letter counts for s, subtracts them for t, and checks every slot is zero.",
     "analogy": "Like putting letter tiles into a bag from one word and taking them out for the other; the bag must end empty.",
-    "watchFor": "Watch count[c - 'a'] go up for the first word and back down for the second."
+    "watchFor": "Watch count[c - 'a'] go up for the first word and back down for the second.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/valid-anagram/"
+    }
   },
   "15_Frequency_Arrays/L2_Class_2_LC387_First_Unique_Character_in_a_String": {
     "title": "First unique character",
     "summary": "Counts letters in one pass, then finds the first letter with count one in a second pass.",
     "analogy": "Like first listing who came to class, then walking the line to find the first kid with no sibling there.",
-    "watchFor": "Watch the second pass stop at the first index whose letter count is 1."
+    "watchFor": "Watch the second pass stop at the first index whose letter count is 1.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/first-unique-character-in-a-string/"
+    }
   },
   "15_Frequency_Arrays/L2_Class_3_Counting_sort_a_small_range_array": {
     "title": "Counting sort",
     "summary": "Counts each value 0..9, then rewrites the array value by value in order.",
     "analogy": "Like sorting coins by dropping them into trays by type, then emptying the trays in order.",
-    "watchFor": "Watch pos move forward as each value is written count[v] times."
+    "watchFor": "Watch pos move forward as each value is written count[v] times.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/counting-sort/1"
+    }
   },
   "15_Frequency_Arrays/L2_HW_1_LC169_Majority_Element": {
     "title": "Majority element",
     "summary": "Counts values and returns the first one whose count passes n / 2.",
     "analogy": "Like a vote where you stop counting as soon as one option has more than half.",
-    "watchFor": "Watch the early return the moment count[x] goes above n / 2."
+    "watchFor": "Watch the early return the moment count[x] goes above n / 2.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/majority-element/"
+    }
   },
   "15_Frequency_Arrays/L2_HW_2_LC1160_Find_Words_That_Can_Be_Formed": {
     "title": "Words from characters",
     "summary": "Checks each word's letter counts against the available letters and sums the lengths that fit.",
     "analogy": "Like checking if your Scrabble rack has enough tiles to spell each word.",
-    "watchFor": "Watch need[i] compared with charsCount[i]; one shortage rejects the word."
+    "watchFor": "Watch need[i] compared with charsCount[i]; one shortage rejects the word.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/find-words-that-can-be-formed-by-characters/"
+    }
   },
   "16_Two_Pointers/L1_Class_1_Reverse_using_two_pointers": {
     "title": "Reverse with two pointers",
     "summary": "Swaps the two ends and moves both pointers inward until they meet.",
     "analogy": "Like two people at opposite ends of a bookshelf swapping books and stepping toward each other.",
-    "watchFor": "Watch left and right close in and the loop stop when they meet."
+    "watchFor": "Watch left and right close in and the loop stop when they meet.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/reverse-an-array/1"
+    }
   },
   "16_Two_Pointers/L1_Class_2_LC167_Two_Sum_II_Input_Array_Is_Sorted": {
     "title": "Two Sum II (sorted)",
     "summary": "Moves left up when the sum is too small and right down when it is too big.",
     "analogy": "Like adjusting two dials, one for low and one for high, until the total is exactly right.",
-    "watchFor": "Watch which pointer moves after each sum is compared with the target."
+    "watchFor": "Watch which pointer moves after each sum is compared with the target.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"
+    }
   },
   "16_Two_Pointers/L1_Class_3_String_palindrome_check": {
     "title": "Palindrome check",
     "summary": "Compares characters from both ends and stops at the first mismatch.",
     "analogy": "Like folding a word in half and checking that the letters line up.",
-    "watchFor": "Watch s[left] and s[right] compared until the pointers meet."
+    "watchFor": "Watch s[left] and s[right] compared until the pointers meet.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/palindrome-string0817/1"
+    }
   },
   "16_Two_Pointers/L1_HW_1_LC977_Squares_of_a_Sorted_Array": {
     "title": "Squares of a sorted array",
     "summary": "Fills the result from the back with the bigger square from either end.",
     "analogy": "Like picking the tallest person from either end of a line to stand at the back.",
-    "watchFor": "Watch the bigger square always come from an end, never the middle."
+    "watchFor": "Watch the bigger square always come from an end, never the middle.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/squares-of-a-sorted-array/"
+    }
   },
   "16_Two_Pointers/L1_HW_2_LC11_Container_With_Most_Water": {
     "title": "Container with most water",
     "summary": "Tracks the best area and always moves the shorter wall inward.",
     "analogy": "Like trying bucket widths, always replacing the shorter side because it limits the water.",
-    "watchFor": "Watch best update and the shorter wall's pointer move."
+    "watchFor": "Watch best update and the shorter wall's pointer move.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/container-with-most-water/"
+    }
   },
   "16_Two_Pointers/L2_Class_1_LC283_Move_Zeroes": {
     "title": "Move zeroes",
     "summary": "Fast scans every element and swaps non-zeros into the slow position.",
     "analogy": "Like moving everyone with a ticket to the front of the queue, in the order they stand.",
-    "watchFor": "Watch slow only move when a non-zero value is placed."
+    "watchFor": "Watch slow only move when a non-zero value is placed.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/move-zeroes/"
+    }
   },
   "16_Two_Pointers/L2_Class_2_Partition_around_a_pivot": {
     "title": "Partition around a pivot",
@@ -1213,79 +1497,131 @@
     "title": "Remove element",
     "summary": "Copies every value not equal to val into the slow position.",
     "analogy": "Like rewriting a list on fresh paper, skipping one crossed-out word.",
-    "watchFor": "Watch slow lag behind fast each time val is skipped."
+    "watchFor": "Watch slow lag behind fast each time val is skipped.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/remove-element/"
+    }
   },
   "16_Two_Pointers/L2_HW_2_LC75_Sort_Colors": {
     "title": "Sort colors",
     "summary": "Splits 0s, 1s and 2s into three zones with low, mid and high pointers.",
     "analogy": "Like sorting red, white and blue socks into three piles in one pass.",
-    "watchFor": "Watch mid stay put after a swap with high."
+    "watchFor": "Watch mid stay put after a swap with high.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/sort-colors/"
+    }
   },
   "16_Two_Pointers/L3_Class_1_LC15_3Sum": {
     "title": "3Sum",
     "summary": "Sorts, fixes one number, and runs two pointers on the rest while skipping duplicates.",
     "analogy": "Like choosing a team captain, then picking two teammates so the scores balance to zero.",
-    "watchFor": "Watch the duplicate skips that stop the same triplet from repeating."
+    "watchFor": "Watch the duplicate skips that stop the same triplet from repeating.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/3sum/"
+    }
   },
   "16_Two_Pointers/L3_Class_2_LC26_Remove_Duplicates_from_Sorted_Array": {
     "title": "Remove duplicates",
     "summary": "Slow marks the last unique value and fast writes each new value after it.",
     "analogy": "Like stamping a card only when a new kind of item passes on the belt.",
-    "watchFor": "Watch slow move only when nums[fast] differs from nums[slow]."
+    "watchFor": "Watch slow move only when nums[fast] differs from nums[slow].",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/"
+    }
   },
   "16_Two_Pointers/L3_Class_3_Count_pairs_with_difference_k": {
     "title": "Pairs with difference k",
     "summary": "Both pointers move forward in a sorted array to hit a difference of exactly k.",
     "analogy": "Like a stretchy rope between two walkers: walk the front one to stretch it, the back one to shrink it.",
-    "watchFor": "Watch j move when the gap is too small and i move when it is too big."
+    "watchFor": "Watch j move when the gap is too small and i move when it is too big.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/k-diff-pairs-in-an-array/"
+    }
   },
   "16_Two_Pointers/L3_HW_1_LC80_Remove_Duplicates_II": {
     "title": "Remove duplicates II",
     "summary": "Keeps each value at most twice by comparing with the value two spots back.",
     "analogy": "Like a shop rule of two items per customer, checked against the last two in your bag.",
-    "watchFor": "Watch the check nums[fast] != nums[slow - 2]."
+    "watchFor": "Watch the check nums[fast] != nums[slow - 2].",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/"
+    }
   },
   "16_Two_Pointers/L3_HW_2_LC16_3Sum_Closest": {
     "title": "3Sum closest",
     "summary": "Runs the 3Sum frame and remembers the sum nearest to the target.",
     "analogy": "Like guessing a price and keeping whichever guess came closest so far.",
-    "watchFor": "Watch best change only when a sum gets closer to the target."
+    "watchFor": "Watch best change only when a sum gets closer to the target.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/3sum-closest/"
+    }
   },
   "17_Sliding_Window/L1_Class_1_Maximum_sum_window_of_size_k_GfG": {
     "title": "Max window sum",
     "summary": "Slides a window of size k and keeps the biggest sum seen.",
     "analogy": "Like a train passing a platform: one carriage arrives at the front as one leaves at the back.",
-    "watchFor": "Watch windowSum change by just one add and one subtract per step."
+    "watchFor": "Watch windowSum change by just one add and one subtract per step.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/max-sum-subarray-of-size-k5313/1"
+    }
   },
   "17_Sliding_Window/L1_Class_2_LC643_Maximum_Average_Subarray_I": {
     "title": "Max average of k",
     "summary": "Finds the best window sum of size k and divides by k once at the end.",
     "analogy": "Like picking your best 4-day streak of step counts, then working out the daily average.",
-    "watchFor": "Watch that division happens only once, after the loop finishes."
+    "watchFor": "Watch that division happens only once, after the loop finishes.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/maximum-average-subarray-i/"
+    }
   },
   "17_Sliding_Window/L1_Class_3_First_negative_in_each_window_GfG": {
     "title": "First negative per window",
     "summary": "Keeps a list of negative indexes and skips the ones that have left the window.",
     "analogy": "Like a queue of people at a counter where those who left the shop are crossed off the front.",
-    "watchFor": "Watch front move forward when a negative falls out of the window."
+    "watchFor": "Watch front move forward when a negative falls out of the window.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/first-negative-integer-in-every-window-of-size-k3345/1"
+    }
   },
   "17_Sliding_Window/L1_HW_1_LC1456_Maximum_Number_of_Vowels_in_a_Sub": {
     "title": "Most vowels in k letters",
     "summary": "Counts vowels in a fixed window of letters, updating as it slides.",
     "analogy": "Like a magnifying glass of fixed width moved along a word, counting vowels under it.",
-    "watchFor": "Watch count go up for the entering letter and down for the leaving one."
+    "watchFor": "Watch count go up for the entering letter and down for the leaving one.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/"
+    }
   },
   "17_Sliding_Window/L1_HW_2_Count_distinct_elements_in_every_window": {
     "title": "Distinct per window",
     "summary": "Keeps a frequency map of the window and reports how many different values it holds.",
     "analogy": "Like a guest list where a name is removed only when the last person with it leaves.",
-    "watchFor": "Watch a key get erased when its count drops to zero."
+    "watchFor": "Watch a key get erased when its count drops to zero.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/count-distinct-elements-in-every-window/1"
+    }
   },
   "17_Sliding_Window/L2_Class_1_LC209_Minimum_Size_Subarray_Sum": {
     "title": "Shortest window reaching target",
     "summary": "Expands until the sum reaches the target, then shrinks to find the shortest such window.",
     "analogy": "Like filling a bag to a weight limit and then taking items out from the bottom while it still makes the limit.",
-    "watchFor": "Watch best get updated inside the while loop, before left moves."
+    "watchFor": "Watch best get updated inside the while loop, before left moves.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/minimum-size-subarray-sum/"
+    }
   },
   "17_Sliding_Window/L2_Class_2_Longest_subarray_with_sum_k": {
     "title": "Longest window with sum <= k",
@@ -1297,61 +1633,101 @@
     "title": "Longest no-repeat substring",
     "summary": "Keeps a window of unique characters, shrinking from the left when a repeat appears.",
     "analogy": "Like a photo line-up where nobody may share a shirt colour, so people leave from the left until the newcomer fits.",
-    "watchFor": "Watch count[c] go to 2 and the while loop remove letters until it is 1 again."
+    "watchFor": "Watch count[c] go to 2 and the while loop remove letters until it is 1 again.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+    }
   },
   "17_Sliding_Window/L2_HW_1_LC1004_Max_Consecutive_Ones_III": {
     "title": "Ones with k flips",
     "summary": "Finds the longest window that contains at most k zeros.",
     "analogy": "Like a road with potholes where you may patch only k of them and want the longest smooth stretch.",
-    "watchFor": "Watch zeros climb above k and left jump past a zero to fix it."
+    "watchFor": "Watch zeros climb above k and left jump past a zero to fix it.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/max-consecutive-ones-iii/"
+    }
   },
   "17_Sliding_Window/L2_HW_2_LC904_Fruit_Into_Baskets": {
     "title": "Two baskets of fruit",
     "summary": "Finds the longest window holding at most two fruit types.",
     "analogy": "Like walking along an orchard with two baskets, each able to hold only one kind of fruit.",
-    "watchFor": "Watch basket.size() hit 3 and trees drop off the left until one type is gone."
+    "watchFor": "Watch basket.size() hit 3 and trees drop off the left until one type is gone.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/fruit-into-baskets/"
+    }
   },
   "18_Strings/L1_Class_1_LC151_Reverse_Words_in_a_String": {
     "title": "Reverse word order",
     "summary": "Splits a sentence into words by hand and joins them back in reverse.",
     "analogy": "Like taking cards off a line and laying them down again from last to first.",
-    "watchFor": "Watch extra spaces get ignored because only non-empty words are saved."
+    "watchFor": "Watch extra spaces get ignored because only non-empty words are saved.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/reverse-words-in-a-string/"
+    }
   },
   "18_Strings/L1_Class_2_Count_the_words_using_stringstream": {
     "title": "Count words",
     "summary": "Reads words from a string with stringstream and counts them.",
     "analogy": "Like reading a sentence aloud and tapping a finger for every word.",
-    "watchFor": "Watch ss >> word skip any number of spaces at once."
+    "watchFor": "Watch ss >> word skip any number of spaces at once.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/number-of-segments-in-a-string/"
+    }
   },
   "18_Strings/L1_Class_3_LC125_Valid_Palindrome": {
     "title": "Sentence palindrome",
     "summary": "Compares letters from both ends, skipping punctuation and ignoring case.",
     "analogy": "Like two people reading a sign from opposite ends, ignoring commas and capitals.",
-    "watchFor": "Watch left and right skip non-letters before comparing."
+    "watchFor": "Watch left and right skip non-letters before comparing.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/valid-palindrome/"
+    }
   },
   "18_Strings/L1_HW_1_LC557_Reverse_Words_in_a_String_III": {
     "title": "Reverse each word",
     "summary": "Reverses the letters inside every word while keeping word order.",
     "analogy": "Like flipping each card in a row face-down without changing their order.",
-    "watchFor": "Watch start jump to the letter after each space."
+    "watchFor": "Watch start jump to the letter after each space.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/reverse-words-in-a-string-iii/"
+    }
   },
   "18_Strings/L1_HW_2_LC647_Palindromic_Substrings": {
     "title": "Count palindromic substrings",
     "summary": "Checks every substring and counts the ones that read the same both ways.",
     "analogy": "Like testing every possible slice of a loaf to see which ones are symmetric.",
-    "watchFor": "Watch i pick the start and j pick the end of each substring."
+    "watchFor": "Watch i pick the start and j pick the end of each substring.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/palindromic-substrings/"
+    }
   },
   "18_Strings/L2_Class_1_LC242_Valid_Anagram": {
     "title": "Anagram by sorting",
     "summary": "Sorts both words and checks whether they become the same string.",
     "analogy": "Like sorting two bags of letter tiles alphabetically and comparing the rows.",
-    "watchFor": "Watch the sorted versions printed before the answer."
+    "watchFor": "Watch the sorted versions printed before the answer.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/valid-anagram/"
+    }
   },
   "18_Strings/L2_Class_2_LC387_First_Unique_Character_in_a_String": {
     "title": "First unique letter",
     "summary": "Counts letters with a map, then scans the string for the first count of 1.",
     "analogy": "Like a roll call: first tally everyone, then walk the line to find the first person with no twin.",
-    "watchFor": "Watch the second loop walk the string, not the map."
+    "watchFor": "Watch the second loop walk the string, not the map.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/first-unique-character-in-a-string/"
+    }
   },
   "18_Strings/L2_Class_3_Frequency_of_each_character": {
     "title": "Letter frequencies",
@@ -1363,43 +1739,71 @@
     "title": "Group anagrams",
     "summary": "Uses each word's sorted letters as a key to collect anagrams together.",
     "analogy": "Like sorting mail by a postcode that every anagram happens to share.",
-    "watchFor": "Watch a new group open the first time a key is seen."
+    "watchFor": "Watch a new group open the first time a key is seen.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/group-anagrams/"
+    }
   },
   "18_Strings/L2_HW_2_LC205_Isomorphic_Strings": {
     "title": "Isomorphic strings",
     "summary": "Checks that letters map one-to-one between two strings.",
     "analogy": "Like a secret code where each letter always becomes the same letter and no two letters share one.",
-    "watchFor": "Watch both direction tables get filled and checked."
+    "watchFor": "Watch both direction tables get filled and checked.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/isomorphic-strings/"
+    }
   },
   "18_Strings/L3_Class_1_LC14_Longest_Common_Prefix": {
     "title": "Common prefix",
     "summary": "Compares words column by column until a letter differs or a word ends.",
     "analogy": "Like lining up names on top of each other and reading down until one column disagrees.",
-    "watchFor": "Watch the return happen at the first mismatching column."
+    "watchFor": "Watch the return happen at the first mismatching column.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/longest-common-prefix/"
+    }
   },
   "18_Strings/L3_Class_2_LC28_Find_the_Index_of_the_First_Occurre": {
     "title": "Find a pattern",
     "summary": "Tries every start position and matches the pattern letter by letter.",
     "analogy": "Like sliding a stencil along a line of text until every letter lines up.",
-    "watchFor": "Watch j stop early on the first mismatch."
+    "watchFor": "Watch j stop early on the first mismatch.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/"
+    }
   },
   "18_Strings/L3_Class_3_LC415_Add_Strings": {
     "title": "Add number strings",
     "summary": "Adds two numbers stored as strings digit by digit with a carry.",
     "analogy": "Like column addition on paper, right to left, carrying the one.",
-    "watchFor": "Watch the loop keep going when only a carry is left."
+    "watchFor": "Watch the loop keep going when only a carry is left.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/add-strings/"
+    }
   },
   "18_Strings/L3_HW_1_LC459_Repeated_Substring_Pattern": {
     "title": "Repeated pattern",
     "summary": "Tries each prefix that divides the length and checks if repeating it rebuilds the string.",
     "analogy": "Like checking whether a wallpaper strip is just one tile repeated.",
-    "watchFor": "Watch lengths that do not divide n get skipped."
+    "watchFor": "Watch lengths that do not divide n get skipped.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/repeated-substring-pattern/"
+    }
   },
   "18_Strings/L3_HW_2_LC67_Add_Binary": {
     "title": "Add binary strings",
     "summary": "Adds two binary strings with a carry, keeping sum % 2 each step.",
     "analogy": "Like column addition where you carry as soon as a column reaches 2.",
-    "watchFor": "Watch carry become 1 whenever a column sums to 2 or 3."
+    "watchFor": "Watch carry become 1 whenever a column sums to 2 or 3.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/add-binary/"
+    }
   },
   "19_2D_Arrays/L1_Class_1_Read_and_print_a_matrix": {
     "title": "Read and print a matrix",
@@ -1417,13 +1821,21 @@
     "title": "Sum of both diagonals",
     "summary": "Adds the primary and secondary diagonals with a single loop.",
     "analogy": "Like counting the squares on both diagonals of a chess board.",
-    "watchFor": "Watch the centre cell of the 3 x 3 matrix get subtracted once."
+    "watchFor": "Watch the centre cell of the 3 x 3 matrix get subtracted once.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/matrix-diagonal-sum/"
+    }
   },
   "19_2D_Arrays/L1_HW_1_Row_with_the_maximum_sum": {
     "title": "Row with maximum sum",
     "summary": "Finds which row of a matrix has the largest total.",
     "analogy": "Like finding which shelf in a store sold the most items.",
-    "watchFor": "Watch the best row update only when a strictly larger sum appears."
+    "watchFor": "Watch the best row update only when a strictly larger sum appears.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/richest-customer-wealth/"
+    }
   },
   "19_2D_Arrays/L1_HW_2_Print_a_matrix_in_wave_snake_order": {
     "title": "Wave (snake) order",
@@ -1435,55 +1847,91 @@
     "title": "Transpose in place",
     "summary": "Swaps mat[i][j] with mat[j][i] above the diagonal of a square matrix.",
     "analogy": "Like flipping a photo over along its diagonal.",
-    "watchFor": "Watch j start at i + 1 so each pair is swapped only once."
+    "watchFor": "Watch j start at i + 1 so each pair is swapped only once.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/transpose-matrix/"
+    }
   },
   "19_2D_Arrays/L2_Class_2_LC48_Rotate_Image": {
     "title": "LC48 Rotate Image",
     "summary": "Rotates a square matrix 90 degrees clockwise by transposing and reversing rows.",
     "analogy": "Like turning a printed page a quarter turn to the right.",
-    "watchFor": "Watch the first column become the first row, read from the bottom up."
+    "watchFor": "Watch the first column become the first row, read from the bottom up.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/rotate-image/"
+    }
   },
   "19_2D_Arrays/L2_Class_3_LC54_Spiral_Matrix": {
     "title": "LC54 Spiral Matrix",
     "summary": "Reads a matrix in spiral order using four shrinking boundaries.",
     "analogy": "Like peeling an onion, one outer ring at a time.",
-    "watchFor": "Watch the guards stop the 3 x 4 matrix from repeating its middle row."
+    "watchFor": "Watch the guards stop the 3 x 4 matrix from repeating its middle row.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/spiral-matrix/"
+    }
   },
   "19_2D_Arrays/L2_HW_1_LC59_Spiral_Matrix_II": {
     "title": "LC59 Spiral Matrix II",
     "summary": "Fills an n x n matrix with 1 to n squared in spiral order.",
     "analogy": "Like a snail laying a trail around the edge and curling inward.",
-    "watchFor": "Watch value grow by one with every cell the boundaries let through."
+    "watchFor": "Watch value grow by one with every cell the boundaries let through.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/spiral-matrix-ii/"
+    }
   },
   "19_2D_Arrays/L2_HW_2_LC73_Set_Matrix_Zeroes": {
     "title": "LC73 Set Matrix Zeroes",
     "summary": "Zeroes every row and column that contains a 0.",
     "analogy": "Like marking which streets to close first, then closing them all together.",
-    "watchFor": "Watch the first pass only remember rows and columns before anything changes."
+    "watchFor": "Watch the first pass only remember rows and columns before anything changes.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/set-matrix-zeroes/"
+    }
   },
   "19_2D_Arrays/L3_Class_1_LC74_Search_a_2D_Matrix": {
     "title": "LC74 Search a 2D Matrix",
     "summary": "Binary searches a fully sorted matrix as if it were one long list.",
     "analogy": "Like a phone book split across pages: page = mid / cols, line = mid % cols.",
-    "watchFor": "Watch each mid index turn into a row and column."
+    "watchFor": "Watch each mid index turn into a row and column.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/search-a-2d-matrix/"
+    }
   },
   "19_2D_Arrays/L3_Class_2_LC240_Search_a_2D_Matrix_II": {
     "title": "LC240 Search a 2D Matrix II",
     "summary": "Searches a row and column sorted matrix with a staircase walk from the top-right.",
     "analogy": "Like walking down a staircase, one step left or one step down.",
-    "watchFor": "Watch every move throw away a whole row or column."
+    "watchFor": "Watch every move throw away a whole row or column.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/search-a-2d-matrix-ii/"
+    }
   },
   "19_2D_Arrays/L3_Class_3_Find_row_with_max_1s": {
     "title": "Row with max 1s",
     "summary": "Finds the row with the most 1s when every row is 0s followed by 1s.",
     "analogy": "Like checking which queue reaches furthest left from the same finish line.",
-    "watchFor": "Watch the column pointer only ever move left, never reset."
+    "watchFor": "Watch the column pointer only ever move left, never reset.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/row-with-max-1s0023/1"
+    }
   },
   "19_2D_Arrays/L3_HW_1_LC1351_Count_Negative_Numbers_in_a_Sorte": {
     "title": "LC1351 Count Negatives",
     "summary": "Counts negatives in a matrix sorted in non-increasing order.",
     "analogy": "Like counting cold days on a calendar where temperatures only drop.",
-    "watchFor": "Watch count jump by a whole row's tail each time a negative is found."
+    "watchFor": "Watch count jump by a whole row's tail each time a negative is found.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/count-negative-numbers-in-a-sorted-matrix/"
+    }
   },
   "19_2D_Arrays/L3_HW_2_Binary_search_on_each_row_of_a_matrix": {
     "title": "Binary search each row",
@@ -1501,19 +1949,31 @@
     "title": "Odd or even with AND",
     "summary": "Uses n & 1 to tell odd from even, then shows AND, OR, XOR and NOT.",
     "analogy": "Like checking only the last digit to know if a number is even.",
-    "watchFor": "Watch n & 1 be 1 for every odd number, even the negative one."
+    "watchFor": "Watch n & 1 be 1 for every odd number, even the negative one.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/odd-or-even3618/1"
+    }
   },
   "20_Bit_Manipulation/L1_Class_3_Swap_two_numbers_using_XOR": {
     "title": "Swap with XOR",
     "summary": "Swaps two variables using three XORs and no temporary variable.",
     "analogy": "Like two people swapping notes by writing over each other with a code.",
-    "watchFor": "Watch a hold a^b after the first step."
+    "watchFor": "Watch a hold a^b after the first step.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/swap-two-numbers3844/1"
+    }
   },
   "20_Bit_Manipulation/L1_HW_1_Convert_a_binary_string_to_decimal": {
     "title": "Binary string to decimal",
     "summary": "Turns a string like 1101 into its integer value with shifts.",
     "analogy": "Like adding digits to the end of a number on a calculator.",
-    "watchFor": "Watch value double before each new bit is added."
+    "watchFor": "Watch value double before each new bit is added.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/binary-number-to-decimal-number3525/1"
+    }
   },
   "20_Bit_Manipulation/L1_HW_2_Multiply_and_divide_by_powers_of_2_using": {
     "title": "Shifts multiply and divide",
@@ -1525,37 +1985,61 @@
     "title": "Check k-th bit",
     "summary": "Tests, sets and clears a single bit using the mask 1 << k.",
     "analogy": "Like checking one switch on a panel without touching the others.",
-    "watchFor": "Watch the mask have exactly one 1 at position k."
+    "watchFor": "Watch the mask have exactly one 1 at position k.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/check-whether-k-th-bit-is-set-or-not-1587115620/1"
+    }
   },
   "20_Bit_Manipulation/L2_Class_2_LC191_Number_of_1_Bits": {
     "title": "LC191 Number of 1 Bits",
     "summary": "Counts set bits by adding the last bit and shifting right.",
     "analogy": "Like counting lit bulbs by checking the last one and sliding the row along.",
-    "watchFor": "Watch n shrink each time a bit is shifted out."
+    "watchFor": "Watch n shrink each time a bit is shifted out.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/number-of-1-bits/"
+    }
   },
   "20_Bit_Manipulation/L2_Class_3_LC136_Single_Number": {
     "title": "LC136 Single Number",
     "summary": "XORs all values so that pairs cancel and the lone value remains.",
     "analogy": "Like matching socks: every pair goes away, the odd sock stays.",
-    "watchFor": "Watch result return to an earlier value when a pair completes."
+    "watchFor": "Watch result return to an earlier value when a pair completes.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/single-number/"
+    }
   },
   "20_Bit_Manipulation/L2_HW_1_LC461_Hamming_Distance": {
     "title": "LC461 Hamming Distance",
     "summary": "Counts the bit positions where two numbers differ.",
     "analogy": "Like comparing two answer sheets and counting the differences.",
-    "watchFor": "Watch x ^ y leave 1s only where the bits disagree."
+    "watchFor": "Watch x ^ y leave 1s only where the bits disagree.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/hamming-distance/"
+    }
   },
   "20_Bit_Manipulation/L2_HW_2_LC338_Counting_Bits": {
     "title": "LC338 Counting Bits",
     "summary": "Builds set-bit counts for 0..n from smaller answers.",
     "analogy": "Like reusing yesterday's total and adding today's single change.",
-    "watchFor": "Watch ans[i] reuse ans[i >> 1] plus the last bit."
+    "watchFor": "Watch ans[i] reuse ans[i >> 1] plus the last bit.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/counting-bits/"
+    }
   },
   "20_Bit_Manipulation/L3_Class_1_LC231_Power_of_Two": {
     "title": "LC231 Power of Two",
     "summary": "Checks n > 0 and n & (n - 1) == 0.",
     "analogy": "Like a panel with exactly one switch on.",
-    "watchFor": "Watch 0 and -8 fail the n > 0 check."
+    "watchFor": "Watch 0 and -8 fail the n > 0 check.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/power-of-two/"
+    }
   },
   "20_Bit_Manipulation/L3_Class_2_Clear_rightmost_set_bit_N_N_1": {
     "title": "Clear rightmost set bit",
@@ -1567,19 +2051,31 @@
     "title": "Subsets with bitmask",
     "summary": "Generates every subset by reading masks 0 to 2^n - 1 bit by bit.",
     "analogy": "Like a row of yes/no checkboxes, one for each item.",
-    "watchFor": "Watch bit i of the mask decide whether arr[i] is taken."
+    "watchFor": "Watch bit i of the mask decide whether arr[i] is taken.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/subsets/"
+    }
   },
   "20_Bit_Manipulation/L3_HW_1_LC1009_Complement_of_Base_10_Integer": {
     "title": "LC1009 Complement",
     "summary": "Flips only the meaningful bits of n using an all-ones mask.",
     "analogy": "Like flipping every switch in use on a panel, but not the unused ones.",
-    "watchFor": "Watch the mask grow 1, 11, 111 until it covers n."
+    "watchFor": "Watch the mask grow 1, 11, 111 until it covers n.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/complement-of-base-10-integer/"
+    }
   },
   "20_Bit_Manipulation/L3_HW_2_LC342_Power_of_Four": {
     "title": "LC342 Power of Four",
     "summary": "Checks for a single set bit at an even position.",
     "analogy": "Like a power of two that also sits on an even-numbered step.",
-    "watchFor": "Watch 8 pass the power-of-two test but fail on its odd bit position."
+    "watchFor": "Watch 8 pass the power-of-two test but fail on its odd bit position.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/power-of-four/"
+    }
   },
   "21_Subarrays/L1_Class_1_Print_all_subarrays_of_an_array": {
     "title": "Print all subarrays",
@@ -1591,84 +2087,140 @@
     "title": "Max subarray sum O(N^2)",
     "summary": "Tries every start, grows the end with a running sum, and keeps the best sum.",
     "analogy": "Like checking every streak of days in a bank statement to find the best total gain.",
-    "watchFor": "Watch sum reset to 0 for each new start and best only change when a bigger sum appears."
+    "watchFor": "Watch sum reset to 0 for each new start and best only change when a bigger sum appears.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/maximum-subarray/"
+    }
   },
   "21_Subarrays/L1_Class_3_Check_if_any_subarray_has_sum_0_GfG": {
     "title": "Zero-sum subarray",
     "summary": "Stops as soon as some contiguous block adds up to 0.",
     "analogy": "Like scanning a run of wins and losses for a stretch where you broke exactly even.",
-    "watchFor": "Watch the function return early the moment the running sum hits 0."
+    "watchFor": "Watch the function return early the moment the running sum hits 0.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/subarray-with-0-sum-1587115621/1"
+    }
   },
   "21_Subarrays/L1_HW_1_Longest_subarray_with_sum_K_brute_force": {
     "title": "Longest sum-K subarray",
     "summary": "Checks every subarray and remembers the longest one whose sum equals k.",
     "analogy": "Like finding the longest stretch of road trips that used exactly one full tank.",
-    "watchFor": "Watch the length end - start + 1 being compared only when sum equals k."
+    "watchFor": "Watch the length end - start + 1 being compared only when sum equals k.",
+    "practice": {
+      "site": "GeeksforGeeks",
+      "url": "https://www.geeksforgeeks.org/problems/longest-sub-array-with-sum-k0809/1"
+    }
   },
   "21_Subarrays/L1_HW_2_LC713_Subarray_Product_Less_Than_K": {
     "title": "Product less than K",
     "summary": "Counts subarrays whose product stays below k, breaking once it gets too big.",
     "analogy": "Like adding items to a cart one by one and stopping as soon as the budget is crossed.",
-    "watchFor": "Watch the inner loop break early because positive products only grow."
+    "watchFor": "Watch the inner loop break early because positive products only grow.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/subarray-product-less-than-k/"
+    }
   },
   "21_Subarrays/L2_Class_1_LC53_Maximum_Subarray_Review": {
     "title": "Kadane review",
     "summary": "Finds the best subarray sum in one pass by extending or restarting at each element.",
     "analogy": "Like a runner deciding at each step whether to keep the current streak or start a new one.",
-    "watchFor": "Watch current drop to the element itself whenever the old streak became a burden."
+    "watchFor": "Watch current drop to the element itself whenever the old streak became a burden.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/maximum-subarray/"
+    }
   },
   "21_Subarrays/L2_Class_2_LC918_Maximum_Sum_Circular_Subarray": {
     "title": "Circular max sum",
     "summary": "Compares the normal best sum with total minus the worst middle block.",
     "analogy": "Like a round table: the best seats may wrap past the head of the table.",
-    "watchFor": "Watch bestMax and bestMin update together, and the all-negative special case."
+    "watchFor": "Watch bestMax and bestMin update together, and the all-negative special case.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/maximum-sum-circular-subarray/"
+    }
   },
   "21_Subarrays/L2_Class_3_LC560_Subarray_Sum_Equals_K_Using_prefix": {
     "title": "Subarray sum equals K",
     "summary": "Counts subarrays with sum k by looking up earlier prefix sums in a hash map.",
     "analogy": "Like odometer readings: two readings that differ by k mark a trip of exactly k km.",
-    "watchFor": "Watch prefix - k being looked up before the current prefix is stored."
+    "watchFor": "Watch prefix - k being looked up before the current prefix is stored.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/subarray-sum-equals-k/"
+    }
   },
   "21_Subarrays/L2_HW_1_LC152_Maximum_Product_Subarray": {
     "title": "Max product subarray",
     "summary": "Tracks the largest and smallest product ending here, swapping them on negatives.",
     "analogy": "Like a debt that becomes a fortune when multiplied by another negative.",
-    "watchFor": "Watch curMax and curMin swap whenever a negative number arrives."
+    "watchFor": "Watch curMax and curMin swap whenever a negative number arrives.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/maximum-product-subarray/"
+    }
   },
   "21_Subarrays/L2_HW_2_LC974_Subarray_Sums_Divisible_by_K": {
     "title": "Sums divisible by K",
     "summary": "Counts subarrays divisible by k by matching prefix remainders.",
     "analogy": "Like clock times: two moments showing the same minute hand are a whole number of hours apart.",
-    "watchFor": "Watch negative remainders get fixed with + k before counting."
+    "watchFor": "Watch negative remainders get fixed with + k before counting.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/subarray-sums-divisible-by-k/"
+    }
   },
   "22_Mixed_Problem_Solving/L1_Class_1_LC238_Product_of_Array_Except_Self": {
     "title": "Product except self",
     "summary": "Builds each answer from a left product pass and a right product pass, without division.",
     "analogy": "Like a group photo where each person learns the total of everyone to their left and right.",
-    "watchFor": "Watch answer hold only the left product after the first loop, then get the right product multiplied in."
+    "watchFor": "Watch answer hold only the left product after the first loop, then get the right product multiplied in.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/product-of-array-except-self/"
+    }
   },
   "22_Mixed_Problem_Solving/L1_Class_2_LC31_Next_Permutation": {
     "title": "Next permutation",
     "summary": "Finds the next larger arrangement by a dip, a swap and a tail reverse.",
     "analogy": "Like an odometer rolling over: bump the rightmost digit that can grow, reset everything after it.",
-    "watchFor": "Watch i stop at the first dip from the right and the tail get reversed."
+    "watchFor": "Watch i stop at the first dip from the right and the tail get reversed.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/next-permutation/"
+    }
   },
   "22_Mixed_Problem_Solving/L1_Class_3_LC128_Longest_Consecutive_Sequence_Sorti": {
     "title": "Longest consecutive run",
     "summary": "Sorts the numbers and counts the longest chain of +1 steps.",
     "analogy": "Like sorting a shuffled deck to spot the longest straight.",
-    "watchFor": "Watch duplicates being skipped without resetting the run."
+    "watchFor": "Watch duplicates being skipped without resetting the run.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/longest-consecutive-sequence/"
+    }
   },
   "22_Mixed_Problem_Solving/L1_HW_1_LC41_First_Missing_Positive": {
     "title": "First missing positive",
     "summary": "Swaps every value v into slot v - 1, then finds the first empty home.",
     "analogy": "Like guests moving to their numbered seats; the first seat left without its guest is the answer.",
-    "watchFor": "Watch the while loop keep swapping until nums[i] is out of range or already home."
+    "watchFor": "Watch the while loop keep swapping until nums[i] is out of range or already home.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/first-missing-positive/"
+    }
   },
   "22_Mixed_Problem_Solving/L1_HW_2_LC1356_Sort_Integers_by_The_Number_of_1": {
     "title": "Sort by 1 bits",
     "summary": "Counts set bits for each number and groups them into buckets in order.",
     "analogy": "Like sorting mail first by the number of stamps, then by house number.",
-    "watchFor": "Watch countOnes peel off one bit at a time with x & 1 and x >>= 1."
+    "watchFor": "Watch countOnes peel off one bit at a time with x & 1 and x >>= 1.",
+    "practice": {
+      "site": "LeetCode",
+      "url": "https://leetcode.com/problems/sort-integers-by-the-number-of-1-bits/"
+    }
   }
 }

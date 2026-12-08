@@ -75,6 +75,11 @@ function TopicRow({ t, open, onToggle, visited, isNew }: { t: TopicEntry; open: 
                   <a key={p.id} href={programHref(p)} className={`progbtn${visited.has(p.id) ? ' is-seen' : ''}`} tabIndex={open ? 0 : -1}>
                     <span className={`progbtn__kind kind-${p.kind.toLowerCase()}`}>{p.kind === 'Homework' ? 'HW' : p.kind === 'Classwork' ? 'CW' : '+'}{p.index || ''}</span>
                     <span className="progbtn__title">{p.title}</span>
+                    {p.practice && (
+                      <span className="progbtn__judge" title={`Also on ${p.practice.site}`}>
+                        {p.practice.site === 'LeetCode' ? 'LC' : 'GfG'}
+                      </span>
+                    )}
                     {visited.has(p.id) && <IconCheck size={15} className="progbtn__check" />}
                   </a>
                 ))}

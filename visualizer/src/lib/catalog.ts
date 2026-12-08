@@ -11,6 +11,8 @@ export interface ProgramEntry {
   summary: string | null;
   analogy: string | null;
   watchFor: string | null;
+  /** The same problem on a judge site, so students can submit their own solution. */
+  practice: { site: 'LeetCode' | 'GeeksforGeeks'; url: string } | null;
   usesInput: boolean;
   input: string | null;
   source: string;

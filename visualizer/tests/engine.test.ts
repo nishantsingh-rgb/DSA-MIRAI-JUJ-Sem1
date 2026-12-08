@@ -4,14 +4,14 @@
  * what the real C++ compiler printed (captured by scripts/build-catalog.mjs).
  */
 import { describe, expect, it } from 'vitest';
-import catalog from '../src/generated/catalog.json';
+import { allPrograms } from '../src/lib/catalog';
 import { analyze, applyKnob } from '../src/engine';
 
 // Programs whose output legitimately differs between compilers.
 // sizeof(string) is 32 with GCC's libstdc++ but 24 with Apple's libc++.
 const PLATFORM_DEPENDENT = new Set(['01_Getting_Started_with_Cpp/L2_HW_1_Print_sizeof_of_each_type']);
 
-const programs = catalog.topics.flatMap((t) => t.programs);
+const programs = allPrograms;
 
 describe('every course program', () => {
   it('catalog is not empty', () => {

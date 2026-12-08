@@ -137,6 +137,7 @@ for (const dir of topicDirs) {
         summary: text.summary ?? null,
         analogy: text.analogy ?? null,
         watchFor: text.watchFor ?? null,
+        practice: text.practice ?? null,
         usesInput,
         input: input ?? null,
         source,

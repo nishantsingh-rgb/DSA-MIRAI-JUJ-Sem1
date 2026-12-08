@@ -557,3 +557,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.progbtn__judge {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
