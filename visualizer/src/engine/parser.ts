@@ -4,7 +4,11 @@ import { CppSyntaxError, tokenize, type Token } from './lexer';
 const TYPE_WORDS = new Set([
   'int', 'long', 'short', 'double', 'float', 'char', 'bool', 'string', 'void', 'auto',
   'unsigned', 'signed', 'const', 'vector', 'size_t', 'static', 'constexpr', 'pair', 'struct',
+  'map', 'unordered_map', 'set', 'unordered_set', 'stringstream', 'istringstream', 'ostringstream',
 ]);
+
+/** library types written with <...> that can also build a nameless value: vector<int>(3, 0) */
+const TEMPLATE_TYPES = new Set(['vector', 'pair', 'map', 'unordered_map', 'set', 'unordered_set']);
 
 const BINARY_PREC: Record<string, number> = {
   '||': 1, '&&': 2, '|': 3, '^': 4, '&': 5,
@@ -85,6 +89,8 @@ class Parser {
     if (t.kind !== 'ident' || !TYPE_WORDS.has(t.text)) return false;
     // `int(x)` / `char('A' + 1)` are functional casts, not declarations.
     if (['int', 'char', 'double', 'float', 'bool', 'long', 'string'].includes(t.text) && this.is('(', o + 1)) return false;
+    // `map` / `set` are only types when followed by <...> (so a variable called `set` still works)
+    if (['map', 'unordered_map', 'set', 'unordered_set'].includes(t.text) && !this.is('<', o + 1)) return false;
     return true;
   }
 
@@ -121,6 +127,26 @@ class Parser {
         this.closeAngle('vector');
         base = 'vector';
         continue;
+      } else if (base === null && (w === 'map' || w === 'unordered_map')) {
+        this.next();
+        this.expect('<', `after ${w}`);
+        const key = this.type();
+        this.expect(',', `between the key and value types of ${w}<..., ...>`);
+        elem = this.type();
+        this.closeAngle(w);
+        struct = { base: 'map', key, elem, ordered: w === 'map' };
+        base = 'map';
+        continue;
+      } else if (base === null && (w === 'set' || w === 'unordered_set')) {
+        this.next();
+        this.expect('<', `after ${w}`);
+        elem = this.type();
+        this.closeAngle(w);
+        struct = { base: 'set', elem, ordered: w === 'set' };
+        base = 'set';
+        continue;
+      } else if (base === null && (w === 'stringstream' || w === 'istringstream' || w === 'ostringstream')) {
+        base = 'sstream';
       } else if (base === null && w === 'pair') {
         this.next();
         this.expect('<', 'after pair');
@@ -575,6 +601,17 @@ class Parser {
         if (!this.is(')')) do args.push(this.assign()); while (this.eat(','));
         this.expect(')');
         e = this.node(s, { type: 'Method' as const, obj: e, name, args });
+      } else if (this.is('->')) {
+        // it->first  is  (*it).first
+        const arrow = this.next();
+        const name = this.ident().text;
+        const deref = { type: 'Unary' as const, op: '*', arg: e, line: arrow.line, start: e.start, end: e.end };
+        if (this.eat('(')) {
+          const args: Expr[] = [];
+          if (!this.is(')')) do args.push(this.assign()); while (this.eat(','));
+          this.expect(')');
+          e = this.node(s, { type: 'Method' as const, obj: deref, name, args });
+        } else e = this.node(s, { type: 'Member' as const, obj: deref, name });
       } else if (this.is('++') || this.is('--')) {
         const op = this.next().text as '++' | '--';
         e = this.node(s, { type: 'Update' as const, op, prefix: false, arg: e });
@@ -617,6 +654,21 @@ class Parser {
         this.expect('(');
         this.expect(')');
         return this.node(t, { type: 'Functor' as const, name: t.text });
+      }
+      // a nameless value made from a type: vector<int>(n, 0), vector<string>(), Point{1, 2}, pii(3, 4)
+      if ((TEMPLATE_TYPES.has(t.text) && this.is('<', 1)) || (this.structs.has(t.text) && (this.is('(', 1) || this.is('{', 1)))) {
+        const to = this.type();
+        const braces = this.is('{');
+        const args: Expr[] = [];
+        if (braces) {
+          const list = this.initList();
+          if (list.type === 'InitList') args.push(...list.items);
+        } else {
+          this.expect('(', `to build a ${this.src.slice(t.start, this.prevEnd())} value`);
+          if (!this.is(')')) do args.push(this.assign()); while (this.eat(','));
+          this.expect(')');
+        }
+        return this.node(t, { type: 'Construct' as const, to, args, braces });
       }
       if (t.text === 'true' || t.text === 'false') {
         this.next();

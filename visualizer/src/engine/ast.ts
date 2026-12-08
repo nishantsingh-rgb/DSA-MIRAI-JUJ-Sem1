@@ -8,7 +8,13 @@ export type BaseType =
   /** an iterator such as v.begin() */
   | 'iter'
   /** a lambda, a function name, or greater<int>() */
-  | 'func';
+  | 'func'
+  /** map<K, V> / unordered_map<K, V> (key in `key`, mapped type in `elem`) */
+  | 'map'
+  /** set<T> / unordered_set<T> (element type in `elem`) */
+  | 'set'
+  /** stringstream / istringstream / ostringstream */
+  | 'sstream';
 
 export interface FieldDecl {
   name: string;
@@ -19,8 +25,12 @@ export interface FieldDecl {
 
 export interface TypeSpec {
   base: BaseType;
-  /** element type for vector<T> */
+  /** element type for vector<T> / set<T>, mapped type for map<K, V> */
   elem?: TypeSpec;
+  /** key type for map<K, V> */
+  key?: TypeSpec;
+  /** map / set: true for the sorted kind, false for unordered_* */
+  ordered?: boolean;
   /** struct name ("pair" for pair<A, B>) */
   name?: string;
   /** struct members, in declaration order */
@@ -53,6 +63,8 @@ export type Expr =
   | (NodeBase & { type: 'Functor'; name: 'greater' | 'less' })
   | (NodeBase & { type: 'Index'; obj: Expr; index: Expr })
   | (NodeBase & { type: 'Cast'; to: TypeSpec; arg: Expr })
+  /** a nameless value built from a type: vector<int>(n, 0), vector<string>(), Point{1, 2} */
+  | (NodeBase & { type: 'Construct'; to: TypeSpec; args: Expr[]; braces: boolean })
   | (NodeBase & { type: 'Sizeof'; of: TypeSpec | null; arg: Expr | null })
   | (NodeBase & { type: 'InitList'; items: Expr[] })
   | (NodeBase & { type: 'Seq'; items: Expr[] });

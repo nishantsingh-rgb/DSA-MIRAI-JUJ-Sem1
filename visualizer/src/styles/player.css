@@ -1240,6 +1240,16 @@
   transform: translateY(-3px);
   animation: tick 380ms var(--ease-spring);
 }
+.tile__key {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
 .tile__idx {
   font-family: var(--font-mono);
   font-size: 0.6rem;

@@ -14,7 +14,7 @@ function findVar(frames: FrameSnap[] | undefined, id: number): VarSnap | null {
 }
 
 const valText = (v: SnapVal | undefined): string =>
-  !v ? '' : v.k === 'v' ? v.text : v.k === 'str' ? JSON.stringify(v.text) : v.k === 'uninit' ? '?' : `${v.total} items`;
+  !v ? '' : v.k === 'v' ? v.text : v.k === 'str' ? JSON.stringify(v.text) : v.k === 'uninit' ? '?' : v.k === 'map' ? `${v.total} ${v.set ? 'values' : 'entries'}` : `${v.total} items`;
 
 function Tiles({
   items,
@@ -22,8 +22,11 @@ function Tiles({
   step,
   pointers,
   depthPath = [],
+  keyed = false,
 }: {
-  items: { id: number; text: string; uninit?: boolean }[];
+  /** `label` is a map entry's key (shown above the value); keyed tiles have no position number */
+  items: { id: number; text: string; uninit?: boolean; label?: string | null }[];
+  keyed?: boolean;
   ownerId: number;
   step: Step;
   pointers: { name: string; at: number }[];
@@ -38,11 +41,12 @@ function Tiles({
           const w = a.some((x) => x.mode === 'w') || step.changed.includes(it.id);
           const r = !w && a.some((x) => x.mode === 'r');
           return (
-            <div key={i} className={`tile${w ? ' is-write' : ''}${r ? ' is-read' : ''}${it.uninit ? ' is-uninit' : ''}`}>
+            <div key={keyed ? `${it.id}` : i} className={`tile${w ? ' is-write' : ''}${r ? ' is-read' : ''}${it.uninit ? ' is-uninit' : ''}`}>
+              {keyed && it.label != null && <span className="tile__key">{it.label}</span>}
               <span className="tile__val" key={it.text}>
                 {it.text}
               </span>
-              <span className="tile__idx">{i}</span>
+              {!keyed && <span className="tile__idx">{i}</span>}
               <span className="tile__ptrs">
                 {pointers
                   .filter((p) => p.at === i)
@@ -79,7 +83,7 @@ function VarBox({ v, step, prev, trace, frame }: { v: VarSnap; step: Step; prev:
   }, [trace, v.name, frame]);
 
   const val = v.val;
-  const asTiles = val.k === 'list' || (val.k === 'str' && (trace.pointers[v.name]?.length ?? 0) > 0 && val.text.length <= 40);
+  const asTiles = val.k === 'list' || val.k === 'map' || (val.k === 'str' && (trace.pointers[v.name]?.length ?? 0) > 0 && val.text.length <= 40);
 
   return (
     <div className={`var${isNew ? ' is-new' : ''}${changed ? ' is-changed' : ''}${asTiles ? ' var--wide' : ''}`}>
@@ -108,6 +112,8 @@ function VarBox({ v, step, prev, trace, frame }: { v: VarSnap; step: Step; prev:
               </div>
             ))}
           </div>
+        ) : val.k === 'map' ? (
+          <Tiles items={val.items.map((c) => ({ id: c.id, text: valText(c.v), uninit: c.v.k === 'uninit', label: c.key }))} ownerId={v.id} step={step} pointers={[]} keyed />
         ) : val.k === 'list' ? (
           <Tiles items={val.items.map((c) => ({ id: c.id, text: valText(c.v), uninit: c.v.k === 'uninit' }))} ownerId={v.id} step={step} pointers={pointers} />
         ) : null

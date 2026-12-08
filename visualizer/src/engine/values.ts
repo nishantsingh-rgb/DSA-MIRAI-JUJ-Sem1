@@ -6,6 +6,14 @@ export type Value =
   | { k: 'num'; t: NumType; v: number }
   | { k: 'str'; v: string }
   | { k: 'arr'; elem: TypeSpec; items: Cell[]; vector: boolean }
+  /**
+   * map / unordered_map / set / unordered_set. `t` is the container's type.
+   * Each item is one box: a pair (first = key, second = value) for a map, the key itself for a set.
+   * Sorted kinds keep items in key order; unordered kinds keep the order keys were first added.
+   */
+  | { k: 'map'; t: TypeSpec; items: Cell[] }
+  /** stringstream: a piece of text that can be read with >> (like cin) or written with << */
+  | { k: 'sstream'; in: TextReader }
   | { k: 'stream'; which: 'cout' | 'cin' | 'cerr' }
   | { k: 'manip'; name: string; arg?: number }
   /** pair<A, B> (name "pair", fields first/second) or a user struct */
@@ -15,6 +23,48 @@ export type Value =
   /** something callable: a lambda (with what it captured), a named function, or greater<>() / less<>() */
   | { k: 'fn'; name: string; decl?: FuncDecl; captured?: Map<string, Cell>[]; builtin?: 'greater' | 'less' }
   | { k: 'void' };
+
+/** Reads words / numbers / lines from a fixed text, the way std::cin and stringstream do. */
+export class TextReader {
+  pos = 0;
+  failed = false;
+  constructor(public text: string) {}
+  private skipWs() {
+    while (this.pos < this.text.length && /\s/.test(this.text[this.pos])) this.pos++;
+  }
+  read(re: RegExp): string | null {
+    if (this.failed) return null;
+    this.skipWs();
+    const m = this.text.slice(this.pos).match(re);
+    if (!m || !m[0]) {
+      this.failed = true;
+      return null;
+    }
+    this.pos += m[0].length;
+    return m[0];
+  }
+  line(delim = '\n'): string | null {
+    if (this.failed || this.pos >= this.text.length) {
+      this.failed = true;
+      return null;
+    }
+    const nl = this.text.indexOf(delim, this.pos);
+    const end = nl === -1 ? this.text.length : nl;
+    const s = this.text.slice(this.pos, end);
+    this.pos = nl === -1 ? end : end + 1;
+    return s;
+  }
+  /** the part not read yet */
+  rest(): string {
+    return this.text.slice(this.pos);
+  }
+  copy(): TextReader {
+    const r = new TextReader(this.text);
+    r.pos = this.pos;
+    r.failed = this.failed;
+    return r;
+  }
+}
 
 /** What an iterator walks over (the container is read through get() so strings can be rewritten). */
 export interface IterRef {
@@ -110,6 +160,12 @@ export function typeName(t: TypeSpec): string {
       return 'iterator';
     case 'func':
       return 'function';
+    case 'map':
+      return `${t.ordered ? '' : 'unordered_'}map<${t.key ? typeName(t.key) : '?'}, ${t.elem ? typeName(t.elem) : '?'}>`;
+    case 'set':
+      return `${t.ordered ? '' : 'unordered_'}set<${t.elem ? typeName(t.elem) : '?'}>`;
+    case 'sstream':
+      return 'stringstream';
     default:
       return t.base;
   }
@@ -141,6 +197,12 @@ export function typeMeaning(t: TypeSpec): string {
       return 'a position in a list';
     case 'func':
       return 'a piece of code you can call';
+    case 'map':
+      return t.ordered ? 'key → value table, sorted by key' : 'key → value table';
+    case 'set':
+      return t.ordered ? 'sorted group of different values' : 'group of different values';
+    case 'sstream':
+      return 'text you can read word by word';
     default:
       return '';
   }
@@ -232,6 +294,15 @@ export function showValue(v: Value, fmt?: StreamFmt): string {
       if (v.name === 'pair') return `(${v.fields.map(f).join(', ')})`;
       return `{${v.fields.map((c) => `${c.name}: ${f(c)}`).join(', ')}}`;
     }
+    case 'map': {
+      const shown = v.items.slice(0, 12).map((c) => {
+        const it = c.value;
+        return it.k === 'struct' && v.t.base === 'map' ? `${showValue(it.fields[0].value, fmt)}: ${showValue(it.fields[1].value, fmt)}` : showValue(it, fmt);
+      });
+      return `{${shown.join(', ')}${v.items.length > 12 ? ', …' : ''}}`;
+    }
+    case 'sstream':
+      return v.in.failed ? 'finished reading' : `${JSON.stringify(v.in.rest())} left to read`;
     case 'iter':
       return `position ${v.idx}`;
     case 'fn':
@@ -256,15 +327,18 @@ export function charLiteral(code: number): string {
 export function defaultValue(t: TypeSpec): Value {
   if (t.base === 'string') return { k: 'str', v: '' };
   if (t.base === 'vector') return { k: 'arr', elem: t.elem ?? { base: 'int' }, items: [], vector: true };
+  if (t.base === 'map' || t.base === 'set') return { k: 'map', t: { base: t.base, key: t.key, elem: t.elem, ordered: t.ordered }, items: [] };
+  if (t.base === 'sstream') return { k: 'sstream', in: new TextReader('') };
   if (t.base === 'struct') return { k: 'struct', name: t.name ?? 'struct', fields: (t.fields ?? []).map((f) => newCell(f.name, f.type, defaultValue(f.type))) };
   if (isNumeric(t.base)) return num(t.base as NumType, 0);
   return VOID;
 }
 
 export function cloneValue(v: Value): Value {
-  if (v.k === 'arr') {
+  if (v.k === 'arr' || v.k === 'map') {
     return { ...v, items: v.items.map((c) => newCell(c.name, c.type, cloneValue(c.value), c.init)) };
   }
+  if (v.k === 'sstream') return { k: 'sstream', in: v.in.copy() };
   if (v.k === 'struct') {
     return { ...v, fields: v.fields.map((c) => newCell(c.name, c.type, cloneValue(c.value), c.init)) };
   }
@@ -291,13 +365,16 @@ export function sizeOf(t: TypeSpec): number {
       return 32;
     case 'vector':
       return 24;
+    case 'map':
+    case 'set':
+      return t.ordered ? 48 : 56;
     case 'struct': {
       // members laid out in order, each aligned to its own size
       let size = 0;
       let align = 1;
       for (const f of t.fields ?? []) {
         const s = sizeOf(f.type);
-        const a = f.type.base === 'string' || f.type.base === 'vector' || f.type.base === 'struct' ? 8 : Math.min(8, s);
+        const a = ['string', 'vector', 'struct', 'map', 'set', 'sstream'].includes(f.type.base) ? 8 : Math.min(8, s);
         align = Math.max(align, a);
         size = Math.ceil(size / a) * a + s;
       }

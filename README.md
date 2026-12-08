@@ -14,6 +14,16 @@ C++ course material — theory + classwork/homework code, organized by topic:
 - `10_Arrays`
 - `11_Sorting`
 - `12_Searching`
+- `13_Reverse_and_Rotate`
+- `14_Prefix_Sum_and_Kadane`
+- `15_Frequency_Arrays`
+- `16_Two_Pointers`
+- `17_Sliding_Window`
+- `18_Strings`
+- `19_2D_Arrays`
+- `20_Bit_Manipulation`
+- `21_Subarrays`
+- `22_Mixed_Problem_Solving`
 
 Each topic folder has a content PDF (theory + solved problems) and a `Codes/` folder with the matching `.cpp` files.
 

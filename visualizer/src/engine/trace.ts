@@ -33,7 +33,9 @@ export type SnapVal =
   | { k: 'v'; text: string; t: string }
   | { k: 'uninit' }
   | { k: 'str'; text: string }
-  | { k: 'list'; items: SnapItem[]; vector: boolean; total: number };
+  | { k: 'list'; items: SnapItem[]; vector: boolean; total: number }
+  /** map / set: one item per entry; `key` is the key's text for a map, null for a set (the value is the key) */
+  | { k: 'map'; items: (SnapItem & { key: string | null })[]; set: boolean; total: number };
 
 export interface SnapItem {
   id: number;

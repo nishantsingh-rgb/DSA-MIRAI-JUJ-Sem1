@@ -58,5 +58,55 @@
     "title": "Searching",
     "tagline": "Find it by checking everything, or by halving the search each time.",
     "blurb": "You learn linear search, which checks one element after another and works on any array, and use it to count matches and find the first and last position. Then you learn binary search on sorted arrays, which throws away half of what is left at every step, and use it to find insert positions, first and last occurrences and the ceil of a number."
+  },
+  "13_Reverse_and_Rotate": {
+    "title": "Reverse and Rotate",
+    "tagline": "Flip, shift and rearrange arrays in place.",
+    "blurb": "You learn to reverse an array with two indices that walk towards each other, and to reuse that trick to rotate arrays in O(N). You then combine reversing, rotating and sorted-array ideas in mixed practice problems."
+  },
+  "14_Prefix_Sum_and_Kadane": {
+    "title": "Prefix Sum and Kadane",
+    "tagline": "Running totals for fast range sums and best subarrays.",
+    "blurb": "You learn to precompute running totals so any range sum takes one subtraction, and to apply range updates with a difference array. You then use Kadane's algorithm to find the maximum subarray sum in a single pass, including the all-negative case."
+  },
+  "15_Frequency_Arrays": {
+    "title": "Frequency Arrays",
+    "tagline": "Count things by using the value itself as the index.",
+    "blurb": "You learn to build count[] arrays that tally every value in one pass. You use them to find frequencies, the most common value, distinct counts, anagrams and to sort small-range data without comparisons."
+  },
+  "16_Two_Pointers": {
+    "title": "Two Pointers",
+    "tagline": "Two moving indices replace a nested loop.",
+    "blurb": "You learn to walk an array with two indices, either from both ends or fast and slow from the front. You use them to reverse, find pair sums, partition, remove duplicates and solve three-sum in far fewer steps."
+  },
+  "17_Sliding_Window": {
+    "title": "Sliding Window",
+    "tagline": "Reuse the last window instead of recounting from scratch.",
+    "blurb": "You learn to slide a fixed-size window across an array by adding one element and dropping one, turning O(n * k) work into O(n). You then grow and shrink windows of changing size with two indexes to find the longest or shortest valid stretch."
+  },
+  "18_Strings": {
+    "title": "Strings",
+    "tagline": "Split, count, compare and build text step by step.",
+    "blurb": "You learn to split sentences into words, check palindromes and walk every substring. You then count characters to compare anagrams and finish with prefixes, simple pattern matching and adding numbers stored as strings."
+  },
+  "19_2D_Arrays": {
+    "title": "2D Arrays",
+    "tagline": "Grids of values in rows and columns.",
+    "blurb": "You learn to store a grid as a vector of vectors and walk it row by row or column by column. You transpose, rotate and spiral through matrices, then search sorted matrices far faster than checking every cell."
+  },
+  "20_Bit_Manipulation": {
+    "title": "Bit Manipulation",
+    "tagline": "Work directly with the 0s and 1s inside a number.",
+    "blurb": "You learn how integers are stored in binary and how AND, OR, XOR, NOT and shifts act on single bits. You test, set and count bits, spot powers of two, and generate every subset from a bitmask."
+  },
+  "21_Subarrays": {
+    "title": "Subarrays",
+    "tagline": "Contiguous slices of an array, from brute force to O(N).",
+    "blurb": "You learn what makes a subarray different from a subset and how to visit every subarray with two loops and a running sum. You then speed things up with Kadane's algorithm, the circular trick, and prefix sums stored in a hash map."
+  },
+  "22_Mixed_Problem_Solving": {
+    "title": "Mixed Problem Solving",
+    "tagline": "Interview problems that mix arrays, sorting and bits.",
+    "blurb": "You learn to break an unfamiliar problem into pieces you already know: left and right passes, sorting, scanning from the right and bit counting. You also practise a step-by-step plan for tackling interview questions."
   }
 }

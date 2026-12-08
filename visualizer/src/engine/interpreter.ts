@@ -2,6 +2,7 @@ import type { Expr, FieldDecl, FuncDecl, Program, Stmt, TypeSpec } from './ast';
 import type { Access, ConsoleSeg, EvalLine, FrameSnap, LoopSnap, SnapVal, Step, StepKind, Trace, VarSnap } from './trace';
 import {
   RuntimeError,
+  TextReader,
   VOID,
   charLiteral,
   cloneValue,
@@ -54,6 +55,7 @@ interface Frame {
 }
 
 type FnValue = Value & { k: 'fn' };
+type MapValue = Value & { k: 'map' };
 type IterValue = Value & { k: 'iter' };
 
 /** a slice [b, e) of an array / vector / string, as given to sort(), find(), ... */
@@ -105,38 +107,6 @@ const OP_WORDS: Record<string, string> = {
   '%=': 'Take the remainder of',
 };
 
-/** Input stream that behaves like std::cin over a fixed text. */
-class InputStream {
-  pos = 0;
-  failed = false;
-  constructor(public text: string) {}
-  private skipWs() {
-    while (this.pos < this.text.length && /\s/.test(this.text[this.pos])) this.pos++;
-  }
-  read(re: RegExp): string | null {
-    if (this.failed) return null;
-    this.skipWs();
-    const m = this.text.slice(this.pos).match(re);
-    if (!m || !m[0]) {
-      this.failed = true;
-      return null;
-    }
-    this.pos += m[0].length;
-    return m[0];
-  }
-  line(): string | null {
-    if (this.failed || this.pos >= this.text.length) {
-      this.failed = true;
-      return null;
-    }
-    const nl = this.text.indexOf('\n', this.pos);
-    const end = nl === -1 ? this.text.length : nl;
-    const s = this.text.slice(this.pos, end);
-    this.pos = nl === -1 ? end : end + 1;
-    return s;
-  }
-}
-
 export function run(program: Program, opts: RunOptions = {}): Trace {
   return new Interpreter(program, opts).run();
 }
@@ -150,7 +120,7 @@ class Interpreter {
   private loops: LoopState[] = [];
   private breakables: ('loop' | 'switch')[] = [];
   private fmt: StreamFmt = defaultFmt();
-  private cin: InputStream;
+  private cin: TextReader;
   private maxSteps: number;
   private frameIds = 0;
   private lineStarts: number[] = [];
@@ -168,7 +138,7 @@ class Interpreter {
   private typed: { token: string; target: string; ok: boolean }[] = [];
 
   constructor(private prog: Program, opts: RunOptions) {
-    this.cin = new InputStream(opts.input ?? '');
+    this.cin = new TextReader(opts.input ?? '');
     this.maxSteps = opts.maxSteps ?? 20000;
     let i = 0;
     this.lineStarts.push(0);
@@ -310,8 +280,20 @@ class Interpreter {
 
   // ---------- snapshots ----------
   private snapVal(c: Cell, depth = 0): SnapVal {
-    if (!c.init && c.value.k !== 'arr' && c.value.k !== 'struct') return { k: 'uninit' };
+    if (!c.init && c.value.k !== 'arr' && c.value.k !== 'struct' && c.value.k !== 'map') return { k: 'uninit' };
     const v = c.value;
+    if (v.k === 'map') {
+      const set = v.t.base === 'set';
+      const items = v.items.slice(0, 64).map((it) => {
+        const e = it.value;
+        if (!set && e.k === 'struct') {
+          const val = depth > 2 ? { k: 'v' as const, text: '…', t: '' } : this.snapVal(e.fields[1], depth + 1);
+          return { id: it.id, key: showValue(e.fields[0].value, this.fmt), v: val };
+        }
+        return { id: it.id, key: null, v: this.snapVal(it, depth + 1) };
+      });
+      return { k: 'map', items, set, total: v.items.length };
+    }
     if (v.k === 'arr') {
       const items = v.items.slice(0, 64).map((it) => ({ id: it.id, v: depth > 2 ? { k: 'v' as const, text: '…', t: '' } : this.snapVal(it, depth + 1) }));
       return { k: 'list', items, vector: v.vector, total: v.items.length };
@@ -504,22 +486,12 @@ class Interpreter {
         if (d.init) {
           value = this.convert(this.ev(d.init, t), t, d.line);
         } else if (d.ctorArgs?.length) {
-          const n = this.toInt(this.ev(d.ctorArgs[0]), d.line);
-          const fillV = d.ctorArgs[1] ? this.ev(d.ctorArgs[1], t.elem) : this.defaultOf(t.elem ?? { base: 'int' }, d.line);
-          value = {
-            k: 'arr',
-            elem: t.elem ?? { base: 'int' },
-            vector: true,
-            items: Array.from({ length: Math.max(0, n) }, () => newCell(d.name, t.elem ?? { base: 'int' }, cloneValue(this.convert(fillV, t.elem ?? { base: 'int' }, d.line)))),
-          };
+          value = this.construct(t, d.ctorArgs, false, d.line);
         } else value = defaultValue(t);
         phrase = `a list \`${d.name}\` = ${showValue(value, this.fmt)}`;
       } else if (d.ctorArgs) {
-        // string s(3, '*')  /  int x(5)
-        const args = d.ctorArgs.map((a) => this.ev(a));
-        if (t.base === 'string' && args.length === 2) value = { k: 'str', v: printText(args[1], defaultFmt()).repeat(Math.max(0, this.toInt(args[0], d.line))) };
-        else if (t.base === 'struct' && args.length > 1) value = this.buildStruct(t, args, d.line);
-        else value = args.length ? this.convert(args[0], t, d.line) : defaultValue(t);
+        // string s(3, '*')  /  int x(5)  /  stringstream ss(line)  /  set<int> s(v.begin(), v.end())
+        value = this.construct(t, d.ctorArgs, false, d.line);
         phrase = `\`${d.name}\` = **${showValue(value, this.fmt)}**`;
       } else if (d.init) {
         if (t.isRef && (t.base !== 'auto' || isPlace(d.init))) {
@@ -553,11 +525,15 @@ class Interpreter {
           });
         }
         phrase = `\`${d.name}\` = ${showValue(value, this.fmt)}`;
+      } else if (t.base === 'map' || t.base === 'set') {
+        value = defaultValue(t);
+        phrase = t.base === 'map' ? `a table \`${d.name}\` that links each key to a value (empty for now)` : `a set \`${d.name}\` that keeps each value once (empty for now)`;
       } else {
         value = defaultValue(t);
-        init = this.frame.fn === '(global)' || t.base === 'string';
+        init = this.frame.fn === '(global)' || t.base === 'string' || t.base === 'sstream';
         phrase = init ? `\`${d.name}\` = ${showValue(value, this.fmt)}` : `\`${d.name}\` (empty for now)`;
       }
+      if (value.k === 'sstream') phrase = `a text stream \`${d.name}\` holding ${JSON.stringify(value.in.text)} (read from it with >> just like cin)`;
       const cell = newCell(d.name, t, value, init);
       this.declare(d.name, cell);
       parts.push(phrase);
@@ -569,7 +545,7 @@ class Interpreter {
     const t = shownType;
     const kindWord = t.isConst ? 'constant' : 'box';
     const typeWord = typeMeaning(t) ? `${typeName(t)} — ${typeMeaning(t)}` : typeName(t);
-    const special = (p: string) => p.startsWith('an array') || p.startsWith('a list') || p.startsWith('a nickname') || p.startsWith('names ');
+    const special = (p: string) => /^(an array|a list|a nickname|names |a table|a set |a text stream)/.test(p);
     let text: string;
     if (parts.length === 1 && special(parts[0])) {
       text = `Make ${parts[0]}.`;
@@ -592,6 +568,8 @@ class Interpreter {
     if (v.k === 'struct') return { base: 'struct', name: v.name, fields: v.fields.map((c) => ({ name: c.name, type: c.type, init: null })) };
     if (v.k === 'iter') return { base: 'iter' };
     if (v.k === 'fn') return { base: 'func' };
+    if (v.k === 'map') return v.t;
+    if (v.k === 'sstream') return { base: 'sstream' };
     return { base: 'int' };
   }
 
@@ -664,7 +642,7 @@ class Interpreter {
       this.emit(line, 'input', text, { typed: t.map((x) => x.token) }, endLine);
       return;
     }
-    if (e.type === 'Call' && e.callee === 'getline') {
+    if (e.type === 'Call' && e.callee === 'getline' && !(e.args[0]?.type === 'Ident' && this.lookup(e.args[0].name))) {
       this.ev(e);
       const t = this.typed[0];
       if (t) this.console.push({ text: t.token + '\n', kind: 'in', step: this.steps.length, line });
@@ -744,13 +722,19 @@ class Interpreter {
       const v = this.ev(e);
       const obj = this.text(e.obj);
       const after = this.lookupValue(e.obj);
-      const size = after.k === 'arr' ? after.items.length : after.k === 'str' ? after.v.length : 0;
-      const verbs: Record<string, string> = {
+      const size = after.k === 'arr' || after.k === 'map' ? after.items.length : after.k === 'str' ? after.v.length : 0;
+      const verbs: Record<string, string> = after.k === 'map' ? {
+        insert: v.k === 'struct' && v.fields[1]?.value.k === 'num' && !v.fields[1].value.v
+          ? `\`${this.text(e)}\` → ${this.lastPushed ? `**${showValue(this.lastPushed, this.fmt)}**` : 'that key'} is already in \`${obj}\`, so nothing changes`
+          : `Add ${this.lastPushed ? `**${showValue(this.lastPushed, this.fmt)}**` : 'an entry'} to \`${obj}\` (it now holds ${size})`,
+        erase: `Remove ${e.args[0] ? `\`${this.text(e.args[0])}\`` : 'an entry'} from \`${obj}\` (it now holds ${size})`,
+        clear: `Empty \`${obj}\``,
+      } : {
         push_back: `Add ${this.lastPushed ? `**${showValue(this.lastPushed, this.fmt)}**` : 'an item'} to the end of \`${obj}\` (it now holds ${size})`,
         pop_back: `Remove the last item of \`${obj}\` (it now holds ${size})`,
         clear: `Empty \`${obj}\``,
       };
-      this.emit(line, 'expr', `${verbs[e.name] ?? `Run \`${this.text(e)}\`${v.k !== 'void' ? ` → ${showValue(v, this.fmt)}` : ''}`}.`, {}, endLine);
+      this.emit(line, 'expr', `${verbs[after.k === 'map' && e.name === 'emplace' ? 'insert' : e.name] ?? `Run \`${this.text(e)}\`${v.k !== 'void' ? ` → ${showValue(v, this.fmt)}` : ''}`}.`, {}, endLine);
       return;
     }
     const v = this.ev(e);
@@ -838,8 +822,8 @@ class Interpreter {
   private execForRange(s: Stmt & { type: 'ForRange' }): Signal {
     const head = this.text(s);
     const coll = this.ev(s.range);
-    const items: Value[] = coll.k === 'arr' ? coll.items.map((c) => c.value) : coll.k === 'str' ? [...coll.v].map((ch) => num('char', ch.charCodeAt(0))) : [];
-    const cells = coll.k === 'arr' ? coll.items : null;
+    const items: Value[] = coll.k === 'arr' || coll.k === 'map' ? coll.items.map((c) => c.value) : coll.k === 'str' ? [...coll.v].map((ch) => num('char', ch.charCodeAt(0))) : [];
+    const cells = coll.k === 'arr' || coll.k === 'map' ? [...coll.items] : null;
     const state: LoopState = { id: s.id, line: s.line, kind: 'range', round: 0, varName: s.name, head };
     return this.runLoop(state, () => {
       for (let i = 0; i < items.length; i++) {
@@ -939,6 +923,7 @@ class Interpreter {
   private truthy(v: Value): boolean {
     if (v.k === 'num') return v.v !== 0;
     if (v.k === 'stream') return !(v.which === 'cin' && this.cin.failed);
+    if (v.k === 'sstream') return !v.in.failed;
     return v.k === 'str' || v.k === 'arr';
   }
 
@@ -951,6 +936,8 @@ class Interpreter {
     if (a.k === 'num' && b.k === 'num') return a.v === b.v;
     if (a.k === 'str' && b.k === 'str') return a.v === b.v;
     if (a.k === 'struct' && b.k === 'struct') return a.fields.length === b.fields.length && a.fields.every((f, i) => this.equals(f.value, b.fields[i].value));
+    if ((a.k === 'arr' && b.k === 'arr') || (a.k === 'map' && b.k === 'map'))
+      return a.items.length === b.items.length && a.items.every((c, i) => this.equals(c.value, b.items[i].value));
     return false;
   }
 
@@ -1001,6 +988,22 @@ class Interpreter {
       if (v.k === 'struct') return cloneValue(v);
       throw new RuntimeError(`Can't store that in a ${typeName(t)}`, line);
     }
+    if (t.base === 'map' || t.base === 'set') {
+      if (v.k !== 'map' || v.t.base !== t.base) throw new RuntimeError(`Can't store that in a ${typeName(t)}`, line);
+      // rebuild entry by entry so the keys follow the new container's order
+      const out = defaultValue(t) as MapValue;
+      for (const c of v.items) {
+        const e = c.value;
+        if (e.k === 'struct' && t.base === 'map') this.mapInsert(out, e.fields[0].value, e.fields[1].value, line);
+        else this.mapInsert(out, e, null, line);
+      }
+      return out;
+    }
+    if (t.base === 'sstream') {
+      if (v.k === 'sstream') return v;
+      if (v.k === 'str') return { k: 'sstream', in: new TextReader(v.v) };
+      throw new RuntimeError('A stringstream can only be made from text', line);
+    }
     return v;
   }
 
@@ -1038,6 +1041,18 @@ class Interpreter {
         throw new RuntimeError(`\`${e.name}\` is used but was never created`, e.line);
       }
       case 'InitList': {
+        if (hint?.base === 'map' || hint?.base === 'set') {
+          // {{"a", 1}, {"b", 2}}  /  {3, 1, 2}
+          const out = defaultValue(hint) as MapValue;
+          for (const it of e.items) {
+            if (hint.base === 'set') this.mapInsert(out, this.ev(it, hint.elem), null, e.line);
+            else {
+              if (it.type !== 'InitList' || it.items.length !== 2) throw new RuntimeError('Each entry of a map needs {key, value}', e.line);
+              this.mapInsert(out, this.ev(it.items[0], hint.key), this.ev(it.items[1], hint.elem), e.line);
+            }
+          }
+          return out;
+        }
         if (hint?.base === 'struct' && hint.fields) {
           const vals = e.items.map((it, i) => this.ev(it, hint.fields![i]?.type));
           return this.buildStruct(hint, vals, e.line);
@@ -1060,6 +1075,12 @@ class Interpreter {
       case 'Update': {
         const lv = this.lv(e.arg);
         const old = lv.get();
+        if (old.k === 'iter') {
+          // it++ / --it: move to the next / previous position
+          const moved: Value = { ...old, idx: old.idx + (e.op === '++' ? 1 : -1) };
+          lv.set(moved);
+          return e.prefix ? moved : old;
+        }
         if (old.k !== 'num') throw new RuntimeError(`\`${e.op}\` only works on numbers`, e.line);
         const nv = num(old.t, fit(old.t, old.v + (e.op === '++' ? 1 : -1)));
         lv.set(nv);
@@ -1079,6 +1100,12 @@ class Interpreter {
           return r;
         }
         const a = this.ev(e.arg);
+        if (e.op === '!' && (a.k === 'sstream' || a.k === 'stream')) {
+          // !(ss >> x): did reading fail?
+          const r = num('bool', this.truthy(a) ? 0 : 1);
+          this.rec(e, `did reading fail?`, r);
+          return r;
+        }
         if (a.k !== 'num') throw new RuntimeError(`\`${e.op}\` needs a number`, e.line);
         let r: Value;
         if (e.op === '!') r = num('bool', a.v ? 0 : 1);
@@ -1129,6 +1156,11 @@ class Interpreter {
         return this.lv(e).get();
       case 'Functor':
         return { k: 'fn', name: `${e.name}<>()`, builtin: e.name };
+      case 'Construct': {
+        const r = this.construct(e.to, e.args, e.braces, e.line);
+        this.rec(e, `make a new ${typeName(e.to)}`, r);
+        return r;
+      }
       case 'Lambda':
         return this.makeLambda(e);
     }
@@ -1288,6 +1320,20 @@ class Interpreter {
       }
       throw new RuntimeError(op === '<<' ? 'Use `>>` with cin' : 'Use `<<` with cout', e.line);
     }
+    if (a.k === 'sstream') {
+      const root = leftmost(e);
+      const owner = root?.type === 'Ident' ? this.lookup(root.name) : null;
+      if (owner) this.changed.add(owner.id);
+      if (op === '>>') {
+        this.input(e.right, a.in, this.text(root ?? e.left));
+        return a;
+      }
+      if (op === '<<') {
+        const v = this.ev(e.right);
+        a.in.text += v.k === 'manip' ? (v.name === 'endl' ? '\n' : '') : printText(v, defaultFmt());
+        return a;
+      }
+    }
 
     const b = this.ev(e.right);
     if (a.k === 'iter' || b.k === 'iter' || (a.k === 'arr' && !a.vector && b.k === 'num' && (op === '+' || op === '-'))) {
@@ -1393,29 +1439,41 @@ class Interpreter {
     else this.printed.push({ src: this.text(e), text, literal, newline: false });
   }
 
-  private input(e: Expr) {
+  /** `>> target` from cin (the default) or from a stringstream called `from` */
+  private input(e: Expr, reader: TextReader = this.cin, from?: string) {
     const target = this.lv(e);
     const t = target.type.base;
     const name = this.text(e);
+    // a stringstream with nothing left leaves the box alone (cin keeps the course's "becomes 0" rule)
+    const keepOld = from !== undefined && (reader.failed || /^\s*$/.test(reader.rest()));
     let token: string | null;
     let v: Value;
     if (t === 'char') {
-      token = this.cin.read(/^\S/);
+      token = reader.read(/^\S/);
       v = num('char', token ? token.charCodeAt(0) : 0);
     } else if (t === 'string') {
-      token = this.cin.read(/^\S+/);
+      token = reader.read(/^\S+/);
       v = { k: 'str', v: token ?? '' };
     } else if (t === 'double' || t === 'float') {
-      token = this.cin.read(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/);
+      token = reader.read(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/);
       v = num(t, token ? Number(token) : 0);
     } else if (t === 'bool') {
-      token = this.cin.read(/^[01]/);
+      token = reader.read(/^[01]/);
       v = num('bool', token === '1' ? 1 : 0);
     } else {
-      token = this.cin.read(/^[+-]?\d+/);
+      token = reader.read(/^[+-]?\d+/);
       v = num(t as NumType, token ? Number(token) : 0);
     }
-    if (token !== null || t !== 'string') target.set(this.convert(v, target.type, e.line));
+    if (token !== null || (t !== 'string' && !keepOld)) target.set(this.convert(v, target.type, e.line));
+    if (from !== undefined) {
+      this.evals.push({
+        expr: name,
+        calc: token !== null ? `the next ${t === 'string' ? 'word' : 'value'} in ${from}` : `nothing left in ${from}`,
+        result: token !== null ? this.show(target.get()) : 'reading fails',
+        note: token === null ? `${from} is now "finished", so it counts as false` : undefined,
+      });
+      return;
+    }
     this.typed.push({ token: token ?? '', target: name, ok: token !== null });
   }
 
@@ -1433,13 +1491,14 @@ class Interpreter {
         },
         type: c.type,
         cell: c,
-        owner: c.value.k === 'arr' || c.value.k === 'str' ? c : null,
+        owner: c.value.k === 'arr' || c.value.k === 'str' || c.value.k === 'map' ? c : null,
         path: [],
       };
     }
     if (e.type === 'Index') {
       const base = this.lv(e.obj);
       const container = base.get();
+      if (container.k === 'map') return this.mapElemLV(container, base, e);
       const idx = this.toInt(this.ev(e.index), e.line);
       const owner = base.owner ?? base.cell;
       const path = [...base.path, idx];
@@ -1498,7 +1557,7 @@ class Interpreter {
         },
         type: { ...cell.type, isConst: base.type.isConst || cell.type.isConst },
         cell,
-        owner: cell.value.k === 'arr' || cell.value.k === 'str' ? owner : base.owner,
+        owner: cell.value.k === 'arr' || cell.value.k === 'str' || cell.value.k === 'map' ? owner : base.owner,
         path: base.path,
       };
     }
@@ -1506,6 +1565,7 @@ class Interpreter {
     if (e.type === 'Method' && (e.name === 'at' || e.name === 'back' || e.name === 'front')) {
       const base = this.lv(e.obj);
       const c = base.get();
+      if (c.k === 'map' && e.name === 'at') return this.mapElemLV(c, base, e);
       const len = c.k === 'arr' ? c.items.length : c.k === 'str' ? c.v.length : 0;
       const idx = e.name === 'at' ? this.toInt(this.ev(e.args[0]), e.line) : e.name === 'back' ? len - 1 : 0;
       const fake: Expr = { type: 'Index', obj: e.obj, index: { type: 'Num', value: idx, isFloat: false, isLong: false, line: e.line, start: 0, end: 0 }, line: e.line, start: e.start, end: e.end };
@@ -1542,10 +1602,12 @@ class Interpreter {
   /** *it — the box an iterator points at */
   private derefLV(it: IterValue, e: Expr): LValue {
     const cont = it.ref.get();
-    const len = cont.k === 'arr' ? cont.items.length : cont.k === 'str' ? cont.v.length : 0;
+    const len = cont.k === 'arr' || cont.k === 'map' ? cont.items.length : cont.k === 'str' ? cont.v.length : 0;
     if (it.idx < 0 || it.idx >= len) throw new RuntimeError(`\`${this.text(e)}\` looks at position ${it.idx}, but there is no item there (the list has ${len})`, e.line);
     const path = [...it.ref.path, it.idx];
     if (cont.k === 'arr') return this.elemLV(cont.items[it.idx], it.ref.owner, path, false);
+    // a set's items (and a map's keys) can't be changed through an iterator
+    if (cont.k === 'map') return this.elemLV(cont.items[it.idx], it.ref.owner, path, cont.t.base === 'set');
     const ch = num('char', (cont as Value & { k: 'str' }).v.charCodeAt(it.idx));
     const cell = newCell('(temp)', { base: 'char' }, ch);
     return { get: () => ch, set: () => {}, type: { base: 'char', isConst: true }, cell, owner: null, path: [] };
@@ -1818,9 +1880,18 @@ class Interpreter {
         break;
       }
       case 'getline': {
+        // getline(cin, s)  /  getline(ss, part, ',')
+        const stream = this.ev(e.args[0]);
         const target = this.lv(e.args[1]);
-        const line = this.cin.line();
-        target.set({ k: 'str', v: line ?? '' });
+        const delimV = e.args[2] ? this.ev(e.args[2]) : null;
+        const delim = delimV?.k === 'num' ? String.fromCharCode(delimV.v) : delimV?.k === 'str' ? delimV.v : '\n';
+        const reader = stream.k === 'sstream' ? stream.in : this.cin;
+        const line = reader.line(delim);
+        if (line !== null || reader === this.cin) target.set({ k: 'str', v: line ?? '' });
+        if (stream.k === 'sstream') {
+          this.evals.push({ expr: this.text(e), calc: `text up to the next ${JSON.stringify(delim)}`, result: line === null ? 'nothing left' : JSON.stringify(line) });
+          return stream;
+        }
         this.typed.push({ token: line ?? '', target: this.text(e.args[1]), ok: line !== null });
         return { k: 'stream', which: 'cin' };
       }
@@ -1898,11 +1969,254 @@ class Interpreter {
     };
   }
 
+
+  // ---------- map / set ----------
+  /** position of `key` in a map / set, or -1 */
+  private mapFind(m: MapValue, key: Value): number {
+    return m.items.findIndex((c) => this.equals(c.value.k === 'struct' && m.t.base === 'map' ? c.value.fields[0].value : c.value, key));
+  }
+  /** add a new key (sorted kinds keep key order, unordered kinds add at the end); returns its position */
+  private mapInsert(m: MapValue, key: Value, val: Value | null, line: number): number {
+    const keyT = (m.t.base === 'map' ? m.t.key : m.t.elem) ?? { base: 'int' };
+    const k = cloneValue(this.convert(key, keyT, line));
+    const at = this.mapFind(m, k);
+    if (at !== -1) return at;
+    let cell: Cell;
+    if (m.t.base === 'map') {
+      const valT = m.t.elem ?? { base: 'int' };
+      const v = val === null ? this.defaultOf(valT, line) : cloneValue(this.convert(val, valT, line));
+      const pairT: TypeSpec = { base: 'struct', name: 'pair', fields: [{ name: 'first', type: { ...keyT, isConst: true }, init: null }, { name: 'second', type: valT, init: null }] };
+      cell = newCell('', pairT, { k: 'struct', name: 'pair', fields: [newCell('first', { ...keyT, isConst: true }, k), newCell('second', valT, v)] });
+    } else cell = newCell('', keyT, k);
+    let pos = m.items.length;
+    if (m.t.ordered) {
+      const keyOf = (c: Cell) => (c.value.k === 'struct' && m.t.base === 'map' ? c.value.fields[0].value : c.value);
+      pos = m.items.findIndex((c) => this.cmpValues(k, keyOf(c), line) < 0);
+      if (pos === -1) pos = m.items.length;
+    }
+    m.items.splice(pos, 0, cell);
+    return pos;
+  }
+  /** m[key] (adds the key with a starting value if it is new) and m.at(key) (the key must exist) */
+  private mapElemLV(m: MapValue, base: LValue, e: Expr & ({ type: 'Index' } | { type: 'Method' })): LValue {
+    const objText = this.text(e.obj);
+    if (m.t.base !== 'map') throw new RuntimeError(`A set has no [ ] — use \`${objText}.count(x)\` or \`${objText}.find(x)\` to look for a value`, e.line);
+    const keyE = e.type === 'Index' ? e.index : e.args[0];
+    if (!keyE) throw new RuntimeError('`.at()` needs a key', e.line);
+    const key = this.convert(this.ev(keyE), m.t.key ?? { base: 'int' }, e.line);
+    let i = this.mapFind(m, key);
+    if (i === -1) {
+      if (e.type === 'Method') throw new RuntimeError(`\`${this.text(e)}\`: the key ${this.show(key)} is not in \`${objText}\` (the real program would throw out_of_range)`, e.line);
+      if (base.type.isConst) throw new RuntimeError(`\`${objText}\` is const, so \`[ ]\` can't add the new key ${this.show(key)} — use \`.at()\` or \`.count()\``, e.line);
+      i = this.mapInsert(m, key, null, e.line);
+      const owner = base.owner ?? base.cell;
+      this.changed.add(base.cell.id);
+      this.changed.add(owner.id);
+      const start = (m.items[i].value as Value & { k: 'struct' }).fields[1].value;
+      this.evals.push({ expr: this.text(e), calc: `key ${this.show(key)} is new`, result: this.show(start), note: `[ ] adds a missing key with a starting value of ${this.show(start)}` });
+    }
+    const entry = m.items[i].value as Value & { k: 'struct' };
+    return this.elemLV(entry.fields[1], base.owner ?? base.cell, [...base.path, i], !!base.type.isConst);
+  }
+
+  private mapMethod(e: Expr & { type: 'Method' }, base: LValue, m: MapValue): Value {
+    const name = e.name;
+    const isMap = m.t.base === 'map';
+    const keyT = (isMap ? m.t.key : m.t.elem) ?? { base: 'int' };
+    const owner = base.owner ?? base.cell;
+    const objText = this.text(e.obj);
+    const touched = () => {
+      this.changed.add(base.cell.id);
+      this.changed.add(owner.id);
+    };
+    const key = (i = 0) => {
+      if (!e.args[i]) throw new RuntimeError(`\`.${name}()\` needs a value to look for`, e.line);
+      return this.convert(this.ev(e.args[i], keyT), keyT, e.line);
+    };
+    const iter = (idx: number): Value => ({ k: 'iter', ref: this.iterRef(base), idx });
+    const keyOf = (c: Cell) => (isMap && c.value.k === 'struct' ? c.value.fields[0].value : c.value);
+    const mark = (i: number, mode: 'r' | 'w') => {
+      if (i >= 0 && i < m.items.length) this.access.push({ owner: owner.id, path: [...base.path, i], mode });
+    };
+    let r: Value;
+    switch (name) {
+      case 'size':
+        r = num('ll', m.items.length);
+        this.rec(e, `count the ${isMap ? 'keys' : 'values'}`, r);
+        return r;
+      case 'empty':
+        return num('bool', m.items.length === 0 ? 1 : 0);
+      case 'count':
+      case 'contains': {
+        const k = key();
+        const at = this.mapFind(m, k);
+        mark(at, 'r');
+        r = num(name === 'count' ? 'll' : 'bool', at === -1 ? 0 : 1);
+        this.rec(e, `${isMap ? 'key ' : ''}${this.show(k)} in ${objText}`, r, at === -1 ? `${this.show(k)} is not in ${objText}` : `${this.show(k)} is in ${objText}`);
+        return r;
+      }
+      case 'find': {
+        const k = key();
+        const at = this.mapFind(m, k);
+        mark(at, 'r');
+        r = iter(at === -1 ? m.items.length : at);
+        this.rec(e, `look for ${this.show(k)}`, r, at === -1 ? `not found, so the answer is ${objText}.end()` : undefined);
+        return r;
+      }
+      case 'lower_bound':
+      case 'upper_bound': {
+        if (!m.t.ordered) throw new RuntimeError(`An unordered container has no \`.${name}()\``, e.line);
+        const k = key();
+        let at = m.items.findIndex((c) => {
+          const d = this.cmpValues(keyOf(c), k, e.line);
+          return name === 'lower_bound' ? d >= 0 : d > 0;
+        });
+        if (at === -1) at = m.items.length;
+        return iter(at);
+      }
+      case 'begin':
+      case 'end':
+        return iter(name === 'begin' ? 0 : m.items.length);
+      case 'insert':
+      case 'emplace': {
+        // m.insert({k, v}) / m.insert(make_pair(k, v)) / m.emplace(k, v) / s.insert(x)
+        let k: Value;
+        let v: Value | null = null;
+        if (isMap && e.args.length === 2) {
+          k = this.ev(e.args[0], keyT);
+          v = this.ev(e.args[1], m.t.elem);
+        } else if (isMap) {
+          const pairT: TypeSpec = { base: 'struct', name: 'pair', fields: [{ name: 'first', type: keyT, init: null }, { name: 'second', type: m.t.elem ?? { base: 'int' }, init: null }] };
+          const p = this.ev(e.args[0], pairT);
+          if (p.k !== 'struct' || p.fields.length !== 2) throw new RuntimeError(`\`${objText}.${name}()\` needs a {key, value} pair`, e.line);
+          k = p.fields[0].value;
+          v = p.fields[1].value;
+        } else k = this.ev(e.args[0], keyT);
+        const before = m.items.length;
+        const at = this.mapInsert(m, k, v, e.line);
+        const added = m.items.length > before;
+        if (added) {
+          touched();
+          mark(at, 'w');
+        }
+        this.lastPushed = isMap ? (m.items[at].value as Value & { k: 'struct' }).fields[0].value : m.items[at].value;
+        return { k: 'struct', name: 'pair', fields: [newCell('first', { base: 'iter' }, iter(at)), newCell('second', { base: 'bool' }, num('bool', added ? 1 : 0))] };
+      }
+      case 'erase': {
+        const a = this.ev(e.args[0], keyT);
+        if (a.k === 'iter') {
+          if (a.idx < 0 || a.idx >= m.items.length) throw new RuntimeError(`\`${this.text(e)}\` points past the last item, so there is nothing to erase`, e.line);
+          m.items.splice(a.idx, 1);
+          touched();
+          return iter(a.idx);
+        }
+        const at = this.mapFind(m, this.convert(a, keyT, e.line));
+        if (at !== -1) {
+          m.items.splice(at, 1);
+          touched();
+        }
+        r = num('ll', at === -1 ? 0 : 1);
+        return r;
+      }
+      case 'clear':
+        m.items.length = 0;
+        touched();
+        return VOID;
+      case 'at':
+        return this.lv(e).get();
+      default:
+        throw new RuntimeError(`The visualizer doesn't know \`.${name}()\` for ${typeName(m.t)} yet`, e.line);
+    }
+  }
+
+  private streamMethod(e: Expr & { type: 'Method' }, base: LValue, v: Value & { k: 'sstream' }): Value {
+    switch (e.name) {
+      case 'str': {
+        if (e.args.length) {
+          const a = this.ev(e.args[0]);
+          v.in = new TextReader(a.k === 'str' ? a.v : '');
+          this.changed.add(base.cell.id);
+          return VOID;
+        }
+        const r: Value = { k: 'str', v: v.in.text };
+        this.rec(e, `all the text in ${this.text(e.obj)}`, r);
+        return r;
+      }
+      case 'clear':
+        v.in.failed = false;
+        this.changed.add(base.cell.id);
+        return VOID;
+      case 'eof':
+        return num('bool', v.in.pos >= v.in.text.length ? 1 : 0);
+      case 'fail':
+        return num('bool', v.in.failed ? 1 : 0);
+      case 'good':
+        return num('bool', v.in.failed ? 0 : 1);
+      default:
+        throw new RuntimeError(`The visualizer doesn't know \`.${e.name}()\` for a stringstream yet`, e.line);
+    }
+  }
+
+  // ---------- building values from a type: vector<int>(n, 0), string(3, 'a'), Point{1, 2} ----------
+  private construct(t: TypeSpec, argEs: Expr[], braces: boolean, line: number): Value {
+    if (braces) {
+      const list: Expr = { type: 'InitList', items: argEs, line, start: argEs[0]?.start ?? 0, end: argEs.at(-1)?.end ?? 0 };
+      return this.convert(this.ev(list, t), t, line);
+    }
+    const plain = { ...t, isRef: false, isConst: false };
+    if (!argEs.length) return this.defaultOf(plain, line);
+    const first = this.ev(argEs[0], argEs.length === 1 ? plain : undefined);
+    // a copy: vector<int>(other), map<...>(other)
+    if (argEs.length === 1 && (t.base === 'map' || t.base === 'set' || (t.base === 'struct' && first.k === 'struct'))) {
+      return cloneValue(this.convert(first, plain, line));
+    }
+    // (first, last): build from a range of another container
+    if (argEs.length === 2 && first.k === 'iter') {
+      const rg = this.range({ type: 'Call', callee: typeName(t), args: argEs, line, start: 0, end: 0 });
+      const vals = this.rangeValues(rg);
+      if (t.base === 'string') return { k: 'str', v: vals.map((c) => String.fromCharCode(c.k === 'num' ? c.v & 0xff : 0)).join('') };
+      if (t.base === 'vector') {
+        const elem = t.elem ?? { base: 'int' };
+        return { k: 'arr', elem, vector: true, items: vals.map((x) => newCell('', elem, cloneValue(this.convert(x, elem, line)))) };
+      }
+      if (t.base === 'map' || t.base === 'set') {
+        const out = defaultValue(plain) as MapValue;
+        for (const x of vals) {
+          if (t.base === 'map' && x.k === 'struct') this.mapInsert(out, x.fields[0].value, x.fields[1].value, line);
+          else this.mapInsert(out, x, null, line);
+        }
+        return out;
+      }
+    }
+    switch (t.base) {
+      case 'vector': {
+        if (first.k === 'arr' && argEs.length === 1) return this.convert(first, plain, line);
+        const elem = t.elem ?? { base: 'int' };
+        const n = this.toInt(first, line);
+        if (n < 0 || n > 100000) throw new RuntimeError(`A vector of size ${n} is not allowed here`, line);
+        const fill = argEs[1] ? this.convert(this.ev(argEs[1], elem), elem, line) : this.defaultOf(elem, line);
+        return { k: 'arr', elem, vector: true, items: Array.from({ length: n }, () => newCell('', elem, cloneValue(fill))) };
+      }
+      case 'string': {
+        if (argEs.length === 2) return { k: 'str', v: printText(this.ev(argEs[1]), defaultFmt()).repeat(Math.max(0, this.toInt(first, line))) };
+        return this.convert(first, plain, line);
+      }
+      case 'struct':
+        return this.buildStruct(t, [first, ...argEs.slice(1).map((a, i) => this.ev(a, t.fields?.[i + 1]?.type))], line);
+      case 'sstream':
+        return this.convert(first, plain, line);
+      default:
+        return this.convert(first, plain, line);
+    }
+  }
+
   private evMethod(e: Expr & { type: 'Method' }): Value {
     const base = this.lv(e.obj);
     const v = base.get();
     const name = e.name;
     const arg = (i: number) => this.ev(e.args[i]);
+    if (v.k === 'map') return this.mapMethod(e, base, v);
+    if (v.k === 'sstream') return this.streamMethod(e, base, v);
     if (v.k === 'str') {
       const s = v.v;
       let r: Value;
@@ -2108,6 +2422,9 @@ function collectPointers(p: Program): Record<string, string[]> {
         return;
       case 'Cast':
         visitE(e.arg);
+        return;
+      case 'Construct':
+        e.args.forEach(visitE);
         return;
       case 'InitList':
       case 'Seq':

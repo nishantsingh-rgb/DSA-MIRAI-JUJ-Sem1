@@ -427,4 +427,133 @@ int main() {
     expect(s.type).toBe('Student');
     expect(s.val).toMatchObject({ k: 'v', text: '{name: "Asha", marks: 85}' });
   });
+  it('map, set and their iterators (checked against clang++)', () => {
+    const t = out(`#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    map<string, int> age;
+    age["zoe"] = 30;
+    age["amy"] = 25;
+    age.insert({"bob", 40});
+    age.insert(make_pair("amy", 99));
+    age.emplace("cat", 7);
+    age["amy"]++;
+    cout << age.size() << " " << age.count("bob") << " " << age.count("dan") << endl;
+    for (auto &p : age) cout << p.first << "=" << p.second << " ";
+    cout << endl;
+    for (auto [name, a] : age) cout << name << ":" << a << " ";
+    cout << endl;
+    auto it = age.find("bob");
+    if (it != age.end()) cout << "found " << it->first << " " << it->second << endl;
+    if (age.find("dan") == age.end()) cout << "no dan" << endl;
+    it->second = 41;
+    cout << age.at("bob") << endl;
+    age.erase("zoe");
+    cout << age.erase("nobody") << " " << age.size() << " " << age.empty() << endl;
+    for (auto i = age.begin(); i != age.end(); i++) cout << i->first << " ";
+    cout << endl;
+    map<int, int> m = {{3, 30}, {1, 10}, {2, 20}};
+    for (auto [k, v] : m) cout << k << v << " ";
+    cout << endl;
+    set<int> s = {5, 1, 3, 1};
+    s.insert(2);
+    s.insert(5);
+    s.erase(3);
+    for (int x : s) cout << x << " ";
+    cout << s.size() << " " << s.count(2) << " " << *s.begin() << endl;
+    vector<int> v = {4, 4, 2, 9, 2};
+    set<int> u(v.begin(), v.end());
+    cout << u.size() << endl;
+    unordered_set<string> seen;
+    seen.insert("x");
+    cout << seen.count("x") << seen.count("y") << endl;
+    m.clear();
+    cout << m.empty() << endl;
+    return 0;
+}
+`);
+    expect(t.error).toBeNull();
+    expect(t.stdout).toBe("4 1 0\namy=26 bob=40 cat=7 zoe=30 \namy:26 bob:40 cat:7 zoe:30 \nfound bob 40\nno dan\n41\n0 3 0\namy bob cat \n110 220 330 \n1 2 5 3 1 1\n3\n10\n1\n");
+  });
+
+  it('unordered_map: [] adds missing keys, erase, and a deterministic (insertion) order', () => {
+    const t = out(`#include <iostream>
+#include <unordered_map>
+using namespace std;
+int main() {
+  unordered_map<char, int> freq;
+  string s = "banana";
+  for (char c : s) freq[c]++;
+  if (freq['z'] == 0) cout << "no z, size now " << freq.size() << endl;
+  freq.erase('z');
+  for (auto &p : freq) cout << p.first << p.second << " ";
+  cout << endl;
+  return 0;
+}`);
+    expect(t.error).toBeNull();
+    // real unordered_map order is up to the library; the visualizer keeps first-insertion order
+    expect(t.stdout).toBe('no z, size now 4\nb1 a3 n2 \n');
+    const last = t.steps.at(-2)!;
+    const freq = last.frames.at(-1)!.vars.find((v) => v.name === 'freq')!;
+    expect(freq.type).toBe('unordered_map<char, int>');
+    expect(freq.val).toMatchObject({ k: 'map', set: false, total: 3, items: [{ key: "'b'", v: { text: '1' } }, { key: "'a'" }, { key: "'n'" }] });
+  });
+
+  it('stringstream: >> words and numbers, while (ss >> w), getline with a delimiter, <<', () => {
+    const t = out(`#include <bits/stdc++.h>
+#include <sstream>
+using namespace std;
+int main() {
+    stringstream ss("10 20 abc 7");
+    int a, b;
+    string w;
+    ss >> a >> b >> w;
+    cout << a + b << " " << w << endl;
+    int c;
+    ss >> c;
+    cout << c << endl;
+    int d = 5;
+    if (!(ss >> d)) cout << "done " << d << endl;
+    istringstream in("1,2,,3");
+    string part;
+    int n = 0;
+    while (getline(in, part, ',')) cout << "[" << part << "]", n++;
+    cout << " " << n << endl;
+    stringstream out;
+    out << "x=" << 42 << ' ' << 1.5;
+    cout << out.str() << endl;
+    return 0;
+}
+`);
+    expect(t.error).toBeNull();
+    expect(t.stdout).toBe("30 abc\n7\ndone 5\n[1][2][][3] 4\nx=42 1.5\n");
+  });
+
+  it('type-name temporaries: vector<int>(n, x), vector<string>(), Point{..}, ranges', () => {
+    const t = out(`#include <bits/stdc++.h>
+using namespace std;
+struct Point { int x, y; };
+int main() {
+    vector<vector<int>> g(2, vector<int>(3, 7));
+    g.push_back(vector<int>(2));
+    g.push_back(vector<int>{1, 2});
+    vector<string> names = vector<string>(2, "hi");
+    string line = string(3, '*') + string("ab");
+    vector<pair<int, int>> ps;
+    ps.push_back(pair<int, int>(1, 2));
+    Point p = Point{3, 4};
+    vector<Point> pts;
+    pts.push_back(Point{5, 6});
+    for (auto &r : g) cout << r.size() << " ";
+    cout << g[0][2] << g[2][1] << g[3][1] << endl;
+    cout << names[1] << line << ps[0].second << p.y << pts[0].x << endl;
+    vector<int> v = {1, 2, 3, 4};
+    vector<int> w(v.begin() + 1, v.end());
+    cout << w.size() << w[0] << endl;
+    return 0;
+}
+`);
+    expect(t.error).toBeNull();
+    expect(t.stdout).toBe("3 3 2 2 702\nhi***ab245\n32\n");
+  });
 });
