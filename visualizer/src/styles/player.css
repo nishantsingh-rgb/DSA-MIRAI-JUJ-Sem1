@@ -1793,3 +1793,81 @@
 .cspeed__input:focus {
   outline: none;
 }
+
+/* ---------- hiding panels: the rest re-flow to share the space ---------- */
+.panel.is-hidden {
+  display: none;
+}
+.panel__close:hover {
+  color: var(--no);
+}
+@media (min-width: 1181px) {
+  .stage.is-custom:not(.is-solo) {
+    grid-template-areas: var(--areas);
+    grid-template-columns: var(--cols);
+  }
+}
+/* narrower screens: whatever is left just fills the grid in order */
+@media (max-width: 1180px) {
+  .stage.is-custom:not(.is-solo) {
+    grid-template-areas: none;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: minmax(360px, auto);
+  }
+  .stage.is-custom:not(.is-solo) > .panel {
+    grid-area: auto;
+    max-height: none;
+  }
+}
+@media (min-width: 861px) and (max-width: 1180px) {
+  .player.is-full .stage.is-custom:not(.is-solo) {
+    grid-auto-rows: minmax(0, 1fr);
+  }
+}
+
+/* ---------- memory: use the width before the height ---------- */
+/* call frames sit side by side when there is room, and variables (even arrays) only take the
+   width they need, so a wide panel spreads its boxes across instead of stacking them */
+.memory {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+}
+.memory__empty {
+  flex-basis: 100%;
+}
+.frame {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.frame__vars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.frame__vars > .var {
+  flex: 1 0 118px;
+  max-width: 100%;
+}
+.frame__vars > .var--wide {
+  flex: 1 1 auto;
+}
+
+/* ---------- speed: one box, any value ---------- */
+.cspeed {
+  padding-left: 12px;
+}
+.cspeed__label {
+  font-family: var(--font-sans, inherit);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-3);
+  margin-right: 2px;
+}
+.cbtn.is-on {
+  color: var(--accent);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}

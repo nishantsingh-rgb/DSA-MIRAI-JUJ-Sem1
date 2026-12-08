@@ -6,11 +6,35 @@ import { usePlayer } from '../lib/usePlayer';
 import { CodePanel } from './CodePanel';
 import { Controls } from './Controls';
 import { Fit } from './Fit';
-import { IconCollapse, IconEdit, IconExpand, IconKeyboard, IconMinus, IconPlus, IconReset, IconShield } from './Icons';
+import { IconClose, IconCollapse, IconEdit, IconExpand, IconKeyboard, IconMinus, IconPlus, IconReset, IconShield } from './Icons';
 import { MemoryPanel } from './MemoryPanel';
 import { ScreenPanel } from './ScreenPanel';
 import { ThinkingPanel } from './ThinkingPanel';
 import { store } from '../lib/storage';
+
+type PanelName = 'code' | 'screen' | 'think' | 'memory';
+const PANELS: PanelName[] = ['code', 'screen', 'think', 'memory'];
+const PANEL_LABEL: Record<PanelName, string> = { code: 'Code', screen: 'Screen', think: "What's happening", memory: 'Memory' };
+
+/**
+ * Grid for the panels that are still shown. Code (when shown) is a full-height column on the left;
+ * with all three of the others, Screen and What's happening share the middle column; otherwise each
+ * remaining panel gets its own full-height column, so space goes sideways rather than downwards.
+ */
+function stageLayout(shown: PanelName[]) {
+  const cols: { rows: [PanelName, PanelName]; fr: number }[] = [];
+  if (shown.includes('code')) cols.push({ rows: ['code', 'code'], fr: 1.08 });
+  const rest = shown.filter((n) => n !== 'code');
+  if (rest.length === 3) {
+    cols.push({ rows: ['screen', 'think'], fr: 1 }, { rows: ['memory', 'memory'], fr: 0.92 });
+  } else {
+    for (const n of rest) cols.push({ rows: [n, n], fr: n === 'memory' ? 1.15 : 1 });
+  }
+  return {
+    areas: [0, 1].map((r) => `'${cols.map((c) => c.rows[r]).join(' ')}'`).join(' '),
+    cols: cols.map((c) => `minmax(0, ${c.fr}fr)`).join(' '),
+  };
+}
 
 /** The full interactive visualizer for one program. */
 export function Player({ program }: { program: ProgramEntry }) {
@@ -73,8 +97,20 @@ export function Player({ program }: { program: ProgramEntry }) {
       setFull(true); // e.g. iPhone Safari: no Fullscreen API for elements
     }
   }, [full]);
+  // ---------- which panels are shown ----------
+  const [hidden, setHidden] = useState<PanelName[]>(() => store.get<PanelName[]>('dryrun:hidden', []).filter((n) => PANELS.includes(n)));
+  const setHiddenSaved = (h: PanelName[]) => {
+    store.set('dryrun:hidden', h);
+    setHidden(h);
+  };
+  const hidePanel = (name: PanelName) => {
+    if (PANELS.filter((n) => !hidden.includes(n) && n !== name).length === 0) return; // keep at least one
+    setHiddenSaved([...hidden, name]);
+  };
+  const showPanel = (name: PanelName) => setHiddenSaved(hidden.filter((n) => n !== name));
+  const grid = useMemo(() => stageLayout(PANELS.filter((n) => !hidden.includes(n))), [hidden]);
+
   // one panel on its own, filling the whole screen
-  type PanelName = 'code' | 'screen' | 'think' | 'memory';
   const [solo, setSolo] = useState<PanelName | null>(null);
   const soloMadeFull = useRef(false);
   const openSolo = (name: PanelName) => {
@@ -98,7 +134,18 @@ export function Player({ program }: { program: ProgramEntry }) {
       soloMadeFull.current = false;
     }
   }, [full]);
+  const panelCls = (name: PanelName) => `panel panel--${name}${solo === name ? ' is-max' : ''}${hidden.includes(name) && solo !== name ? ' is-hidden' : ''}`;
   const maxBtn = (name: PanelName, label: string) => (
+    <>
+      {!solo && (
+        <button className="panel__max panel__close" onClick={() => hidePanel(name)} title={`Hide ${label} (bring it back from the bar above)`} aria-label={`Hide ${label}`}>
+          <IconClose size={14} />
+        </button>
+      )}
+      {maxBtnInner(name, label)}
+    </>
+  );
+  const maxBtnInner = (name: PanelName, label: string) => (
     <button
       className="panel__max"
       onClick={() => (solo === name ? closeSolo() : openSolo(name))}
@@ -300,6 +347,16 @@ export function Player({ program }: { program: ProgramEntry }) {
         {analysis.knobs.length === 0 && !program.usesInput && (
           <span className="tweaks__hint">Want to experiment? Edit the code and run your own version.</span>
         )}
+        {hidden.length > 0 && (
+          <div className="tweaks__group" aria-label="Hidden panels">
+            <span className="tweaks__label">Hidden</span>
+            {hidden.map((n) => (
+              <button key={n} className="btn btn--ghost btn--sm" onClick={() => showPanel(n)} title="Show this panel again">
+                <IconPlus size={13} /> {PANEL_LABEL[n]}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="tweaks__group tweaks__right">
           {!pristine && (
             <button
@@ -348,8 +405,11 @@ export function Player({ program }: { program: ProgramEntry }) {
       )}
 
       {/* ---- stage ---- */}
-      <div className={`stage${solo ? ' is-solo' : ''}`}>
-        <section className={`panel panel--code${solo === 'code' ? ' is-max' : ''}`} aria-label="Code">
+      <div
+        className={`stage${solo ? ' is-solo' : ''}${hidden.length ? ' is-custom' : ''}`}
+        style={hidden.length ? { ['--areas' as string]: grid.areas, ['--cols' as string]: grid.cols } : undefined}
+      >
+        <section className={panelCls('code')} aria-label="Code">
           <div className="panel__head">
             <h3>Code</h3>
             <span className="panel__hint hide-sm">click a line to jump to it</span>
@@ -364,7 +424,7 @@ export function Player({ program }: { program: ProgramEntry }) {
           )}
         </section>
 
-        <section className={`panel panel--screen${solo === 'screen' ? ' is-max' : ''}`} aria-label="Screen output">
+        <section className={panelCls('screen')} aria-label="Screen output">
           <div className="panel__head">
             <h3>Screen</h3>
             <div className="seg-toggle" role="radiogroup" aria-label="Screen view">
@@ -387,7 +447,7 @@ export function Player({ program }: { program: ProgramEntry }) {
           )}
         </section>
 
-        <section className={`panel panel--think${solo === 'think' ? ' is-max' : ''}`} aria-label="What is happening now">
+        <section className={panelCls('think')} aria-label="What is happening now">
           <div className="panel__head">
             <h3>What's happening</h3>
             {maxBtn('think', "what's happening")}
@@ -395,7 +455,7 @@ export function Player({ program }: { program: ProgramEntry }) {
           <Fit off={!fitOn} min={0.7} max={solo === 'think' ? 1.6 : 1}>{step && <ThinkingPanel step={step} index={p.index} />}</Fit>
         </section>
 
-        <section className={`panel panel--memory${solo === 'memory' ? ' is-max' : ''}`} aria-label="Memory">
+        <section className={panelCls('memory')} aria-label="Memory">
           <div className="panel__head">
             <h3>Memory</h3>
             <span className="panel__hint hide-sm">each box is a variable</span>
@@ -420,7 +480,7 @@ export function Player({ program }: { program: ProgramEntry }) {
             </span>
           </div>
         )}
-        <Controls p={p} inLoop={inLoop} />
+        <Controls p={p} inLoop={inLoop} full={full} onFull={toggleFull} />
       </div>
     </div>
   );

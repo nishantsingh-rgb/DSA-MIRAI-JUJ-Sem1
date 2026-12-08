@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Trace } from '../engine';
 
-export const SPEEDS = [0.5, 1, 2, 4, 8] as const;
 /** any speed can be typed in, within these limits */
 export const MIN_SPEED = 0.05;
 export const MAX_SPEED = 16;

@@ -52,21 +52,28 @@ export function Fit({
         const W = o.clientWidth;
         const H = o.clientHeight;
         if (off || stacked.matches || W === 0 || H === 0) return apply(1);
+        // Content that wraps (memory boxes) changes shape with the scale, so the height is not a
+        // smooth function of it: remember the biggest scale that really fitted instead of trusting
+        // the last guess (which can bounce between two layouts).
         let k = scale.current;
-        for (let n = 0; n < 4; n++) {
-          // layout size of the content at the current width (transforms don't affect these)
+        let best = 0;
+        for (let n = 0; n < 8; n++) {
+          apply(k);
+          // layout size of the content at this width (transforms don't affect these);
           // on screen the content is (h * k) tall and (w * k) wide
           const h = i.offsetHeight;
           const w = i.scrollWidth;
-          const boxW = W / k;
-          const byH = H / h;
-          const byW = w > boxW + 1 ? W / w : Infinity;
-          const next = Math.max(min, Math.min(max, byH, byW));
-          if (Math.abs(next - k) < 0.01) break;
-          k = next;
-          apply(k);
+          const byW = w > W / k + 1 ? W / w : Infinity;
+          const fits = h * k <= H + 1 && byW === Infinity;
+          if (fits) best = Math.max(best, k);
+          let next = Math.max(min, Math.min(max, H / h, byW));
+          if (fits && next <= k + 0.01) break; // fits and can't grow any more
+          if (!fits && k <= min + 0.001) break; // already as small as allowed
+          if (Math.abs(next - k) < 0.01) next = fits ? k : k - 0.03; // nudge out of a stall
+          if (next <= best) break; // a bigger scale was already shown not to fit
+          k = Math.max(min, next);
         }
-        apply(k);
+        apply(best || min);
       } finally {
         busy = false;
       }

@@ -1,10 +1,10 @@
 import { memo, useEffect, useState } from 'react';
 import type { Player } from '../lib/usePlayer';
-import { MAX_SPEED, MIN_SPEED, SPEEDS } from '../lib/usePlayer';
-import { IconFirst, IconLast, IconNext, IconPause, IconPlay, IconPrev, IconSkip } from './Icons';
+import { MAX_SPEED, MIN_SPEED } from '../lib/usePlayer';
+import { IconCollapse, IconExpand, IconFirst, IconLast, IconNext, IconPause, IconPlay, IconPrev, IconSkip } from './Icons';
 
-/** Transport bar: restart · back · play · forward · skip loop · end, speed and a scrubber. */
-export const Controls = memo(function Controls({ p, inLoop }: { p: Player; inLoop: boolean }) {
+/** Transport bar: restart · back · play · forward · skip loop · end, a scrubber, speed and full screen. */
+export const Controls = memo(function Controls({ p, inLoop, full, onFull }: { p: Player; inLoop: boolean; full: boolean; onFull: () => void }) {
   const pct = p.total > 1 ? (p.index / (p.total - 1)) * 100 : 0;
   return (
     <div className="controls" role="toolbar" aria-label="Playback controls">
@@ -26,14 +26,6 @@ export const Controls = memo(function Controls({ p, inLoop }: { p: Player; inLoo
         </button>
         <button className="cbtn" onClick={() => p.go(p.total - 1)} disabled={p.index >= p.total - 1} aria-label="Jump to end (End)" title="Jump to end (End)">
           <IconLast />
-        </button>
-        <button
-          className="cbtn cbtn--speed"
-          onClick={() => p.setSpeed(SPEEDS[(SPEEDS.indexOf(p.speed as (typeof SPEEDS)[number]) + 1) % SPEEDS.length])}
-          aria-label={`Speed ${p.speed}×, tap to change`}
-          title="Tap to cycle preset speeds"
-        >
-          {p.speed}×
         </button>
       </div>
 
@@ -57,14 +49,10 @@ export const Controls = memo(function Controls({ p, inLoop }: { p: Player; inLoo
         />
       </div>
 
-      <div className="controls__speed" role="radiogroup" aria-label="Speed">
-        {SPEEDS.map((s) => (
-          <button key={s} role="radio" aria-checked={p.speed === s} className={`speed${p.speed === s ? ' is-on' : ''}`} onClick={() => p.setSpeed(s)}>
-            {s}×
-          </button>
-        ))}
-      </div>
       <CustomSpeed speed={p.speed} setSpeed={p.setSpeed} />
+      <button className={`cbtn${full ? ' is-on' : ''}`} onClick={onFull} aria-pressed={full} aria-label={full ? 'Exit full screen (F)' : 'Full screen (F)'} title={full ? 'Exit full screen (F)' : 'Full screen (F)'}>
+        {full ? <IconCollapse /> : <IconExpand />}
+      </button>
     </div>
   );
 });
@@ -78,9 +66,9 @@ function CustomSpeed({ speed, setSpeed }: { speed: number; setSpeed: (s: number)
     if (Number.isFinite(v) && v > 0) setSpeed(v);
     else setDraft(String(speed));
   };
-  const custom = !SPEEDS.includes(speed as (typeof SPEEDS)[number]);
   return (
-    <label className={`cspeed${custom ? ' is-on' : ''}`} title={`Type any speed from ${MIN_SPEED}× to ${MAX_SPEED}×, then press Enter`}>
+    <label className={`cspeed${speed !== 1 ? ' is-on' : ''}`} title={`Type any speed from ${MIN_SPEED}× to ${MAX_SPEED}× (e.g. 0.15), then press Enter. Arrow keys change it by 0.05.`}>
+      <span className="cspeed__label">Speed</span>
       <input
         className="cspeed__input"
         type="number"
