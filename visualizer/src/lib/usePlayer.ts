@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Trace } from '../engine';
 
 export const SPEEDS = [0.5, 1, 2, 4, 8] as const;
+/** any speed can be typed in, within these limits */
+export const MIN_SPEED = 0.05;
+export const MAX_SPEED = 16;
 const BASE_MS = 1100;
 
 /** Playback state for a trace: current step, play/pause, speed and smart jumps. */
@@ -9,7 +12,10 @@ export function usePlayer(trace: Trace | null) {
   const total = trace?.steps.length ?? 0;
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState<number>(1);
+  const [speed, setSpeedRaw] = useState<number>(1);
+  const setSpeed = useCallback((s: number) => {
+    if (Number.isFinite(s)) setSpeedRaw(Math.round(Math.max(MIN_SPEED, Math.min(MAX_SPEED, s)) * 100) / 100);
+  }, []);
   const timer = useRef<number | undefined>(undefined);
 
   // new trace → start from the top (but keep speed)

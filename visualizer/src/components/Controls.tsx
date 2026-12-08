@@ -1,6 +1,6 @@
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
 import type { Player } from '../lib/usePlayer';
-import { SPEEDS } from '../lib/usePlayer';
+import { MAX_SPEED, MIN_SPEED, SPEEDS } from '../lib/usePlayer';
 import { IconFirst, IconLast, IconNext, IconPause, IconPlay, IconPrev, IconSkip } from './Icons';
 
 /** Transport bar: restart · back · play · forward · skip loop · end, speed and a scrubber. */
@@ -31,6 +31,7 @@ export const Controls = memo(function Controls({ p, inLoop }: { p: Player; inLoo
           className="cbtn cbtn--speed"
           onClick={() => p.setSpeed(SPEEDS[(SPEEDS.indexOf(p.speed as (typeof SPEEDS)[number]) + 1) % SPEEDS.length])}
           aria-label={`Speed ${p.speed}×, tap to change`}
+          title="Tap to cycle preset speeds"
         >
           {p.speed}×
         </button>
@@ -63,6 +64,45 @@ export const Controls = memo(function Controls({ p, inLoop }: { p: Player; inLoo
           </button>
         ))}
       </div>
+      <CustomSpeed speed={p.speed} setSpeed={p.setSpeed} />
     </div>
   );
 });
+
+/** Type any speed, e.g. 0.15 for a very slow walk-through or 12 to race to the end. */
+function CustomSpeed({ speed, setSpeed }: { speed: number; setSpeed: (s: number) => void }) {
+  const [draft, setDraft] = useState(String(speed));
+  useEffect(() => setDraft(String(speed)), [speed]);
+  const apply = () => {
+    const v = Number(draft.replace(',', '.').replace(/x$/i, ''));
+    if (Number.isFinite(v) && v > 0) setSpeed(v);
+    else setDraft(String(speed));
+  };
+  const custom = !SPEEDS.includes(speed as (typeof SPEEDS)[number]);
+  return (
+    <label className={`cspeed${custom ? ' is-on' : ''}`} title={`Type any speed from ${MIN_SPEED}× to ${MAX_SPEED}×, then press Enter`}>
+      <input
+        className="cspeed__input"
+        type="number"
+        inputMode="decimal"
+        min={MIN_SPEED}
+        max={MAX_SPEED}
+        step={0.05}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={apply}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            apply();
+            e.currentTarget.blur();
+          } else if (e.key === 'Escape') {
+            setDraft(String(speed));
+            e.currentTarget.blur();
+          }
+        }}
+        aria-label="Custom speed"
+      />
+      <span className="cspeed__x">×</span>
+    </label>
+  );
+}

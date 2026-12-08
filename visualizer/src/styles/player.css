@@ -1691,3 +1691,105 @@
     overflow-y: auto;
   }
 }
+
+/* ---------- one panel full screen ---------- */
+.panel__max {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+  border-radius: 8px;
+  color: var(--text-3);
+  border: 1px solid transparent;
+  transition: color var(--dur-fast), background var(--dur-fast), border-color var(--dur-fast);
+}
+.panel__max:hover,
+.panel__max[aria-pressed='true'] {
+  color: var(--text);
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+.panel__head .panel__hint {
+  margin-left: auto;
+}
+.stage.is-solo,
+.player.is-full .stage.is-solo {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'solo';
+}
+.stage.is-solo > .panel {
+  display: none;
+}
+.stage.is-solo > .panel.is-max {
+  display: flex;
+  grid-area: solo;
+  min-height: 0;
+  max-height: none;
+}
+
+/* ---------- data in motion (lib/flights.ts) ---------- */
+.flychip {
+  position: fixed;
+  z-index: 120;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 7px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, black);
+  box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--accent) 70%, transparent), var(--shadow-sm);
+  will-change: transform, opacity;
+}
+/* the destination stays blank until the flying value lands */
+.is-landing {
+  color: transparent !important;
+}
+
+/* ---------- custom speed box ---------- */
+.cspeed {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 10px 0 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-3);
+  cursor: text;
+}
+.cspeed.is-on,
+.cspeed:focus-within {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.cspeed__input {
+  width: 46px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.cspeed__input::-webkit-outer-spin-button,
+.cspeed__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.cspeed__input:focus {
+  outline: none;
+}

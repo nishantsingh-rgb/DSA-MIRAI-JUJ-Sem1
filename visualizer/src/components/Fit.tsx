@@ -4,14 +4,27 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 const STACKED = '(max-width: 860px)';
 
 /**
- * Shrinks its content (never enlarges it) so it fits the space it is given.
+ * Shrinks its content (and, with `max` > 1, enlarges it) so it fits the space it is given.
  *
  * The content is laid out at its natural size inside a box that is 1/scale times wider, then
  * scaled down with a transform, so text re-wraps to use the extra width. Layout sizes
  * (offsetHeight / scrollWidth) are unaffected by transforms, which keeps the maths exact in every
  * browser. If even `min` is not small enough, the outer box scrolls as before.
  */
-export function Fit({ children, min = 0.6, off = false, className = '' }: { children: ReactNode; min?: number; off?: boolean; className?: string }) {
+export function Fit({
+  children,
+  min = 0.6,
+  max = 1,
+  off = false,
+  className = '',
+}: {
+  children: ReactNode;
+  min?: number;
+  /** above 1 the content may also grow (used when one panel has the whole screen) */
+  max?: number;
+  off?: boolean;
+  className?: string;
+}) {
   const outer = useRef<HTMLDivElement>(null);
   const sizer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -48,7 +61,7 @@ export function Fit({ children, min = 0.6, off = false, className = '' }: { chil
           const boxW = W / k;
           const byH = H / h;
           const byW = w > boxW + 1 ? W / w : Infinity;
-          const next = Math.max(min, Math.min(1, byH, byW));
+          const next = Math.max(min, Math.min(max, byH, byW));
           if (Math.abs(next - k) < 0.01) break;
           k = next;
           apply(k);
@@ -76,7 +89,7 @@ export function Fit({ children, min = 0.6, off = false, className = '' }: { chil
       mo.disconnect();
       stacked.removeEventListener('change', refit);
     };
-  }, [min, off]);
+  }, [min, max, off]);
 
   return (
     <div className={`fit ${className}`} ref={outer}>

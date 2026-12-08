@@ -1,10 +1,16 @@
-import { memo, useMemo } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
+import { playFlights } from '../lib/flights';
 import type { FrameSnap, SnapVal, Step, Trace, VarSnap } from '../engine';
 
 interface Props {
   trace: Trace;
   step: Step;
   prev: Step | null;
+  /** the program text (to see which variables the current line mentions) */
+  source?: string;
+  /** true when this step came right after `prev` by stepping forward: animate the data moving */
+  flow?: boolean;
+  speed?: number;
 }
 
 function findVar(frames: FrameSnap[] | undefined, id: number): VarSnap | null {
@@ -43,7 +49,7 @@ function Tiles({
           return (
             <div key={keyed ? `${it.id}` : i} className={`tile${w ? ' is-write' : ''}${r ? ' is-read' : ''}${it.uninit ? ' is-uninit' : ''}`}>
               {keyed && it.label != null && <span className="tile__key">{it.label}</span>}
-              <span className="tile__val" key={it.text}>
+              <span className="tile__val" key={it.text} data-cell={`${ownerId}:${[...depthPath, i].join('.')}`}>
                 {it.text}
               </span>
               {!keyed && <span className="tile__idx">{i}</span>}
@@ -119,7 +125,7 @@ function VarBox({ v, step, prev, trace, frame }: { v: VarSnap; step: Step; prev:
         ) : null
       ) : (
         <div className={`var__val${val.k === 'uninit' ? ' is-uninit' : ''}${val.k === 'v' && (val.text === 'true' || val.text === 'false') ? ` is-bool-${val.text}` : ''}`}>
-          <span key={valText(val)} className="var__valtext">
+          <span key={valText(val)} className="var__valtext" data-var={v.id}>
             {val.k === 'uninit' ? '?' : valText(val)}
           </span>
           {oldText !== null && oldText !== valText(val) && <span className="var__old">was {oldText}</span>}
@@ -132,11 +138,23 @@ function VarBox({ v, step, prev, trace, frame }: { v: VarSnap; step: Step; prev:
 }
 
 /** Memory: every variable as a labelled box, grouped by function call (the call stack). */
-export const MemoryPanel = memo(function MemoryPanel({ trace, step, prev }: Props) {
+export const MemoryPanel = memo(function MemoryPanel({ trace, step, prev, source = '', flow = false, speed = 1 }: Props) {
   const frames = step.frames;
   const any = frames.some((f) => f.vars.length);
+  const box = useRef<HTMLDivElement>(null);
+
+  // after the new values are on screen, fly copies of them from where they came from
+  useLayoutEffect(() => {
+    const memory = box.current;
+    const root = memory?.closest<HTMLElement>('.player');
+    if (!flow || !prev || !memory || !root) return;
+    // wait one frame so panel fitting (scale) has settled before measuring positions
+    const id = requestAnimationFrame(() => playFlights({ root, memory, step, prev, source, speed }));
+    return () => cancelAnimationFrame(id);
+  }, [step, prev, flow, source, speed]);
+
   return (
-    <div className="memory">
+    <div className="memory" ref={box}>
       {!any && <p className="memory__empty">No variables yet. When the program creates one, a box appears here.</p>}
       {frames.map((f, i) => {
         if (!f.vars.length && f.fn !== 'main' && i !== frames.length - 1) return null;

@@ -35,6 +35,13 @@ export function Player({ program }: { program: ProgramEntry }) {
   const step = p.step;
   const prev = trace && p.index > 0 ? trace.steps[p.index - 1] : null;
 
+  // animate data moving only when we arrived here by stepping forward one step
+  const lastIndex = useRef(p.index);
+  const flow = lastIndex.current + 1 === p.index;
+  useEffect(() => {
+    lastIndex.current = p.index;
+  }, [p.index]);
+
   const nested = useMemo(() => !!trace?.steps.some((s) => s.loops.length >= 2), [trace]);
   const [modeChoice, setModeChoice] = useState<'auto' | 'grid' | 'terminal'>('auto');
   const mode = modeChoice === 'auto' ? (nested ? 'grid' : 'terminal') : modeChoice;
@@ -66,6 +73,43 @@ export function Player({ program }: { program: ProgramEntry }) {
       setFull(true); // e.g. iPhone Safari: no Fullscreen API for elements
     }
   }, [full]);
+  // one panel on its own, filling the whole screen
+  type PanelName = 'code' | 'screen' | 'think' | 'memory';
+  const [solo, setSolo] = useState<PanelName | null>(null);
+  const soloMadeFull = useRef(false);
+  const openSolo = (name: PanelName) => {
+    setSolo(name);
+    if (!full && !document.fullscreenElement) {
+      soloMadeFull.current = true;
+      toggleFull();
+    }
+  };
+  const closeSolo = useCallback(() => {
+    setSolo(null);
+    if (soloMadeFull.current) {
+      soloMadeFull.current = false;
+      if (document.fullscreenElement) void document.exitFullscreen();
+      setFull(false);
+    }
+  }, []);
+  useEffect(() => {
+    if (!full) {
+      setSolo(null);
+      soloMadeFull.current = false;
+    }
+  }, [full]);
+  const maxBtn = (name: PanelName, label: string) => (
+    <button
+      className="panel__max"
+      onClick={() => (solo === name ? closeSolo() : openSolo(name))}
+      title={solo === name ? 'Back to all panels (Esc)' : `Full screen: ${label}`}
+      aria-label={solo === name ? 'Back to all panels' : `Show ${label} in full screen`}
+      aria-pressed={solo === name}
+    >
+      {solo === name ? <IconCollapse size={14} /> : <IconExpand size={14} />}
+    </button>
+  );
+
   useEffect(() => {
     const sync = () => setFull(!!root.current && document.fullscreenElement === root.current);
     document.addEventListener('fullscreenchange', sync);
@@ -141,13 +185,15 @@ export function Player({ program }: { program: ProgramEntry }) {
       } else if (e.key === 'f' || e.key === 'F') {
         e.preventDefault();
         toggleFull();
+      } else if (e.key === 'Escape' && solo && !document.fullscreenElement) {
+        closeSolo();
       } else if (e.key === 'Escape' && full && !document.fullscreenElement) {
         setFull(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [p, full, toggleFull]);
+  }, [p, full, toggleFull, solo, closeSolo]);
 
   const knobValue = useCallback(
     (k: Knob) => {
@@ -302,22 +348,23 @@ export function Player({ program }: { program: ProgramEntry }) {
       )}
 
       {/* ---- stage ---- */}
-      <div className="stage">
-        <section className="panel panel--code" aria-label="Code">
+      <div className={`stage${solo ? ' is-solo' : ''}`}>
+        <section className={`panel panel--code${solo === 'code' ? ' is-max' : ''}`} aria-label="Code">
           <div className="panel__head">
             <h3>Code</h3>
             <span className="panel__hint hide-sm">click a line to jump to it</span>
+            {maxBtn('code', 'code')}
           </div>
           {editing ? (
             <Editor draft={draft} setDraft={setDraft} onRun={runDraft} onCancel={() => (setDraft(source), setEditing(false))} />
           ) : (
-            <Fit off={!fitOn} min={0.6} className="fit--code">
+            <Fit off={!fitOn} min={0.6} max={solo === 'code' ? 1.7 : 1} className="fit--code">
               <CodePanel source={source} steps={trace.steps} index={p.index} onLineClick={(l) => (p.setPlaying(false), p.runToLine(l))} errorLine={trace.error?.line} />
             </Fit>
           )}
         </section>
 
-        <section className="panel panel--screen" aria-label="Screen output">
+        <section className={`panel panel--screen${solo === 'screen' ? ' is-max' : ''}`} aria-label="Screen output">
           <div className="panel__head">
             <h3>Screen</h3>
             <div className="seg-toggle" role="radiogroup" aria-label="Screen view">
@@ -328,8 +375,9 @@ export function Player({ program }: { program: ProgramEntry }) {
                 Terminal
               </button>
             </div>
+            {maxBtn('screen', 'screen')}
           </div>
-          <Fit off={!fitOn} min={0.6}>
+          <Fit off={!fitOn} min={0.6} max={solo === 'screen' ? 2 : 1}>
             <ScreenPanel trace={trace} index={p.index} mode={mode} />
           </Fit>
           {verified && p.index === p.total - 1 && (
@@ -339,19 +387,21 @@ export function Player({ program }: { program: ProgramEntry }) {
           )}
         </section>
 
-        <section className="panel panel--think" aria-label="What is happening now">
+        <section className={`panel panel--think${solo === 'think' ? ' is-max' : ''}`} aria-label="What is happening now">
           <div className="panel__head">
             <h3>What's happening</h3>
+            {maxBtn('think', "what's happening")}
           </div>
-          <Fit off={!fitOn} min={0.7}>{step && <ThinkingPanel step={step} index={p.index} />}</Fit>
+          <Fit off={!fitOn} min={0.7} max={solo === 'think' ? 1.6 : 1}>{step && <ThinkingPanel step={step} index={p.index} />}</Fit>
         </section>
 
-        <section className="panel panel--memory" aria-label="Memory">
+        <section className={`panel panel--memory${solo === 'memory' ? ' is-max' : ''}`} aria-label="Memory">
           <div className="panel__head">
             <h3>Memory</h3>
             <span className="panel__hint hide-sm">each box is a variable</span>
+            {maxBtn('memory', 'memory')}
           </div>
-          <Fit off={!fitOn} min={0.55}>{step && <MemoryPanel trace={trace} step={step} prev={prev} />}</Fit>
+          <Fit off={!fitOn} min={0.55} max={solo === 'memory' ? 1.8 : 1}>{step && <MemoryPanel trace={trace} step={step} prev={prev} source={source} flow={flow} speed={p.speed} />}</Fit>
         </section>
       </div>
 
