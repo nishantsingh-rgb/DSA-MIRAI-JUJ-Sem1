@@ -35,11 +35,18 @@ export const CodePanel = memo(function CodePanel({ source, steps, index, errorLi
 
   // keep the active line in view *inside the panel* (never scroll the page)
   useEffect(() => {
-    const box = scroller.current;
-    if (!box || active < 1) return;
-    const el = box.querySelector<HTMLElement>(`[data-line="${active}"]`);
+    const code = scroller.current;
+    if (!code || active < 1) return;
+    const el = code.querySelector<HTMLElement>(`[data-line="${active}"]`);
     if (!el) return;
-    const top = el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2;
+    // inside a <Fit> the scrolling box is the fit wrapper (and the code may be scaled down),
+    // so measure on screen rather than with offsetTop
+    const fit = code.closest<HTMLElement>('.fit');
+    const box = fit && fit.scrollHeight > fit.clientHeight + 1 ? fit : code;
+    if (box.scrollHeight <= box.clientHeight + 1) return;
+    const r = el.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    const top = box.scrollTop + (r.top - b.top) - box.clientHeight / 2 + r.height / 2;
     box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   }, [active]);
 

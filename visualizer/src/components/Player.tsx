@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { analyze, applyKnob, type Knob } from '../engine';
 import type { ProgramEntry } from '../lib/catalog';
 import { Markup, plain } from '../lib/markup';
 import { usePlayer } from '../lib/usePlayer';
 import { CodePanel } from './CodePanel';
 import { Controls } from './Controls';
-import { IconEdit, IconKeyboard, IconMinus, IconPlus, IconReset, IconShield } from './Icons';
+import { Fit } from './Fit';
+import { IconCollapse, IconEdit, IconExpand, IconKeyboard, IconMinus, IconPlus, IconReset, IconShield } from './Icons';
 import { MemoryPanel } from './MemoryPanel';
 import { ScreenPanel } from './ScreenPanel';
 import { ThinkingPanel } from './ThinkingPanel';
+import { store } from '../lib/storage';
 
 /** The full interactive visualizer for one program. */
 export function Player({ program }: { program: ProgramEntry }) {
@@ -40,6 +42,78 @@ export function Player({ program }: { program: ProgramEntry }) {
   const pristine = source === program.source && input === (program.input ?? '');
   const verified = pristine && trace && !trace.error && program.expectedOutput !== null && trace.stdout === program.expectedOutput;
 
+  // shrink panel contents to fit (students can switch it off to get full-size text + scrolling)
+  const [fitOn, setFitOn] = useState(() => store.get('dryrun:fit', true));
+  const toggleFit = () => {
+    store.set('dryrun:fit', !fitOn);
+    setFitOn(!fitOn);
+  };
+
+  // ---------- full screen ----------
+  const root = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  const toggleFull = useCallback(() => {
+    const el = root.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else if (full) {
+      setFull(false);
+    } else if (el.requestFullscreen && document.fullscreenEnabled) {
+      // real full screen; if the browser refuses, fall back to filling the window
+      el.requestFullscreen().catch(() => setFull(true));
+    } else {
+      setFull(true); // e.g. iPhone Safari: no Fullscreen API for elements
+    }
+  }, [full]);
+  useEffect(() => {
+    const sync = () => setFull(!!root.current && document.fullscreenElement === root.current);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  useEffect(() => {
+    if (!full || document.fullscreenElement) return;
+    // window-filling fallback: stop the page behind it from scrolling
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [full]);
+
+  // ---------- size the player to the window ----------
+  // The stage gets whatever height is left after the tweak bar, narration and controls, so the
+  // whole player fits on screen at once (the page above it scrolls away).
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const size = () => {
+      const stage = el.querySelector<HTMLElement>('.stage');
+      if (!stage) return;
+      const topbar = document.querySelector<HTMLElement>('.topbar')?.offsetHeight ?? 0;
+      const others = el.offsetHeight - stage.offsetHeight;
+      const h = Math.max(420, Math.min(1100, window.innerHeight - topbar - others - 16));
+      el.style.setProperty('--stage-h', `${h}px`);
+    };
+    size();
+    const ro = new ResizeObserver(size);
+    for (const c of Array.from(el.children)) if (!c.classList.contains('stage')) ro.observe(c);
+    window.addEventListener('resize', size);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', size);
+    };
+  }, [trace, editing]);
+
+  // when playback starts, bring the whole player into view
+  useEffect(() => {
+    const el = root.current;
+    if (!p.playing || !el || full || window.matchMedia('(max-width: 860px)').matches) return;
+    const topbar = document.querySelector<HTMLElement>('.topbar')?.offsetHeight ?? 0;
+    const top = el.getBoundingClientRect().top + window.scrollY - topbar - 8;
+    if (Math.abs(window.scrollY - top) > 24) window.scrollTo({ top, behavior: 'smooth' });
+  }, [p.playing, full]);
+
   // keyboard shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -64,11 +138,16 @@ export function Player({ program }: { program: ProgramEntry }) {
         p.go(p.total - 1);
       } else if (e.key === 'l' || e.key === 'L') {
         p.skipLoop();
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleFull();
+      } else if (e.key === 'Escape' && full && !document.fullscreenElement) {
+        setFull(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [p]);
+  }, [p, full, toggleFull]);
 
   const knobValue = useCallback(
     (k: Knob) => {
@@ -131,7 +210,7 @@ export function Player({ program }: { program: ProgramEntry }) {
   const inLoop = !!step?.loops.length;
 
   return (
-    <div className="player">
+    <div className={`player${full ? ' is-full' : ''}`} ref={root}>
       {/* ---- tweak bar: knobs, input, edit ---- */}
       <div className="tweaks">
         {analysis.knobs.length > 0 && (
@@ -193,6 +272,22 @@ export function Player({ program }: { program: ProgramEntry }) {
           <button className={`btn btn--ghost btn--sm${editing ? ' is-on' : ''}`} onClick={() => (editing ? runDraft() : setEditing(true))}>
             <IconEdit size={14} /> {editing ? 'Run my code' : 'Edit code'}
           </button>
+          <button
+            className={`btn btn--ghost btn--sm hide-sm${fitOn ? ' is-on' : ''}`}
+            onClick={toggleFit}
+            aria-pressed={fitOn}
+            title={fitOn ? 'Panels shrink their contents to fit. Click for full-size text with scrolling.' : 'Click to shrink each panel so everything fits without scrolling'}
+          >
+            Fit: {fitOn ? 'on' : 'off'}
+          </button>
+          <button
+            className={`btn btn--sm${full ? ' is-on' : ''}`}
+            onClick={toggleFull}
+            title={full ? 'Exit full screen (F or Esc)' : 'Full screen (F)'}
+            aria-pressed={full}
+          >
+            {full ? <IconCollapse size={14} /> : <IconExpand size={14} />} {full ? 'Exit full screen' : 'Full screen'}
+          </button>
         </div>
       </div>
 
@@ -216,7 +311,9 @@ export function Player({ program }: { program: ProgramEntry }) {
           {editing ? (
             <Editor draft={draft} setDraft={setDraft} onRun={runDraft} onCancel={() => (setDraft(source), setEditing(false))} />
           ) : (
-            <CodePanel source={source} steps={trace.steps} index={p.index} onLineClick={(l) => (p.setPlaying(false), p.runToLine(l))} errorLine={trace.error?.line} />
+            <Fit off={!fitOn} min={0.6} className="fit--code">
+              <CodePanel source={source} steps={trace.steps} index={p.index} onLineClick={(l) => (p.setPlaying(false), p.runToLine(l))} errorLine={trace.error?.line} />
+            </Fit>
           )}
         </section>
 
@@ -232,7 +329,9 @@ export function Player({ program }: { program: ProgramEntry }) {
               </button>
             </div>
           </div>
-          <ScreenPanel trace={trace} index={p.index} mode={mode} />
+          <Fit off={!fitOn} min={0.6}>
+            <ScreenPanel trace={trace} index={p.index} mode={mode} />
+          </Fit>
           {verified && p.index === p.total - 1 && (
             <div className="verified" title="The visualizer's output was compared with the real compiled program">
               <IconShield size={15} /> Matches the real C++ compiler, character for character
@@ -244,7 +343,7 @@ export function Player({ program }: { program: ProgramEntry }) {
           <div className="panel__head">
             <h3>What's happening</h3>
           </div>
-          {step && <ThinkingPanel step={step} index={p.index} />}
+          <Fit off={!fitOn} min={0.7}>{step && <ThinkingPanel step={step} index={p.index} />}</Fit>
         </section>
 
         <section className="panel panel--memory" aria-label="Memory">
@@ -252,7 +351,7 @@ export function Player({ program }: { program: ProgramEntry }) {
             <h3>Memory</h3>
             <span className="panel__hint hide-sm">each box is a variable</span>
           </div>
-          {step && <MemoryPanel trace={trace} step={step} prev={prev} />}
+          <Fit off={!fitOn} min={0.55}>{step && <MemoryPanel trace={trace} step={step} prev={prev} />}</Fit>
         </section>
       </div>
 

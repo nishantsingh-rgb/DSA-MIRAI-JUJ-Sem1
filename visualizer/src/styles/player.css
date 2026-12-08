@@ -200,7 +200,6 @@
 
 /* ---------- stage grid ---------- */
 .stage {
-  --stage-h: clamp(560px, calc(100dvh - 300px), 860px);
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr) minmax(0, 0.92fr);
   grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -208,7 +207,8 @@
     'code screen memory'
     'code think memory';
   gap: 12px;
-  height: var(--stage-h);
+  /* set from Player.tsx so the whole player fits the window; this is the fallback */
+  height: var(--stage-h, clamp(560px, calc(100dvh - 300px), 860px));
 }
 .panel--code {
   grid-area: code;
@@ -1603,5 +1603,91 @@
   }
   .frame__vars {
     grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+}
+
+/* =========================================================================
+   Fit-to-panel + full screen
+   ========================================================================= */
+/* <Fit> is the panel body: it scrolls only if even the smallest scale doesn't fit */
+.fit {
+  scrollbar-width: thin;
+}
+.fit__sizer {
+  position: relative;
+  overflow: hidden;
+}
+.fit__inner {
+  transform-origin: 0 0;
+}
+.fit--code {
+  background: var(--bg-elev);
+}
+/* the code no longer scrolls on its own; the fit wrapper does */
+.fit--code .code {
+  overflow: visible;
+}
+
+@media (min-width: 861px) {
+  /* a steady narration height keeps the stage from jumping between steps */
+  .player > .narration {
+    height: clamp(58px, 9vh, 84px);
+    min-height: 0;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .player > .narration .narration__text {
+    font-size: var(--fs-md, 1rem);
+  }
+}
+
+/* ---------- full screen (real Fullscreen API, or the window-filling fallback) ---------- */
+.player.is-full,
+.player:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  height: 100dvh;
+  width: 100vw;
+  padding: 10px 16px 0;
+  gap: 8px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.player:fullscreen::backdrop {
+  background: var(--bg);
+}
+.player.is-full .tweaks__hint {
+  display: none;
+}
+.player.is-full > .narration {
+  flex: none;
+}
+.player.is-full .stage {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+.player.is-full .dock {
+  flex: none;
+  margin: 0 -16px;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+}
+/* in full screen keep the side-by-side grid down to tablet width so everything stays on screen */
+@media (min-width: 861px) {
+  .player.is-full .stage {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .player.is-full .panel--memory,
+  .player.is-full .panel--think {
+    min-height: 0;
+    max-height: none;
+  }
+}
+@media (max-width: 860px) {
+  .player.is-full {
+    overflow-y: auto;
   }
 }
